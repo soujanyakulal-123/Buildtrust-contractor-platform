@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ page_title }}</title>
+  <link rel="stylesheet" href="/static/css/style.css?v=4">
+</head>
+<body>
+
+ {% include "partials/_nav.html" %}
+
+  <div class="dashboard-layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-title">Contractor Panel</div>
+      <nav class="sidebar-nav">
+        <a href="/contractor/dashboard" class="sidebar-link active">
+          📊 Overview
+        </a>
+        {% if profile %}
+          <a href="/contractors/{{ profile['id'] }}"
+             class="sidebar-link">
+            👤 My Profile
+          </a>
+        {% else %}
+          <a href="/contractor-register" class="sidebar-link"
+             style="color:#c8973a">
+            ➕ Create Profile
+          </a>
+        {% endif %}
+        <a href="/contractor/edit-profile"
+   style="display:inline-flex; align-items:center; gap:7px;
+          background:rgba(255,255,255,0.05);
+          border:1px solid rgba(255,255,255,0.1);
+          color:#ece8e1; padding:9px 18px;
+          border-radius:6px; font-size:13px;
+          font-weight:500; transition:all 0.2s"
+   onmouseover="this.style.borderColor='#c49b3a';this.style.color='#c49b3a'"
+   onmouseout="this.style.borderColor='rgba(255,255,255,0.1)';this.style.color='#ece8e1'">
+  ✏️ Edit Profile
+</a>
+        <a href="/contractor/dashboard#reviews"
+           class="sidebar-link">
+          ⭐ My Reviews
+        </a>
+        <a href="/contractor/dashboard#messages"
+           class="sidebar-link">
+          💬 Messages
+        </a>
+        <a href="/contractor/dashboard#photos"
+           class="sidebar-link">
+          📷 My Photos
+        </a>
+        <a href="/contractor/projects" class="sidebar-link">
+  <span class="sidebar-icon">🏗️</span> My Projects
+</a>
+        <a href="/contractors" class="sidebar-link">
+          🔍 Browse All
+        </a>
+        <a href="/logout" class="sidebar-link">
+          🚪 Logout
+        </a>
+        <a href="/badges" class="sidebar-link">🏅Badges</a>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="dashboard-main">
+
+      {% if not profile %}
+        <!-- No profile yet -->
+        <div style="text-align:center; padding:64px 0">
+          <div style="font-size:64px; margin-bottom:16px">🏗️</div>
+          <h2 style="color:#e8e4dc; margin-bottom:8px">
+            You don't have a profile yet
+          </h2>
+          <p style="color:#6b7590; margin-bottom:24px">
+            Create your contractor profile to start
+            receiving clients and reviews.
+          </p>
+          <a href="/contractor-register" class="btn-primary"
+             style="padding:14px 32px; font-size:16px">
+            Create My Profile →
+          </a>
+        </div>
+
+      {% else %}
+
+        <h1 class="dash-title">
+          Welcome, {{ profile['business_name'] }}!
+        </h1>
+        <p class="dash-sub">
+          Here's your contractor performance overview.
+        </p>
+
+        <!-- Stats -->
+        <div class="dash-stats">
+          <div class="dash-stat-card">
+            <div class="dash-stat-num">
+              {{ profile['avg_rating'] or '0.0' }}
+            </div>
+            <div class="dash-stat-label">Avg Rating ★</div>
+          </div>
+          <div class="dash-stat-card">
+            <div class="dash-stat-num">{{ total_reviews }}</div>
+            <div class="dash-stat-label">Total Reviews</div>
+          </div>
+          <div class="dash-stat-card">
+            <div class="dash-stat-num">{{ total_messages }}</div>
+            <div class="dash-stat-label">Messages</div>
+          </div>
+          <div class="dash-stat-card">
+            <div class="dash-stat-num">{{ total_photos }}</div>
+            <div class="dash-stat-label">Photos</div>
+          </div>
+        </div>
+
+        <!-- Profile Status Card -->
+        <div class="dash-table-card" style="margin-bottom:24px">
+          <div class="dash-table-header">
+            <h2 class="dash-table-title">📋 Profile Status</h2>
+            <a href="/contractors/{{ profile['id'] }}"
+               style="font-size:12px; color:#c8973a">
+              View public profile →
+            </a>
+          </div>
+          <div style="padding:20px; display:grid;
+                      grid-template-columns:repeat(auto-fill, minmax(200px,1fr));
+                      gap:16px">
+            <div class="profile-status-item">
+              <span class="status-label">Verification</span>
+              {% if profile['is_verified'] %}
+                <span class="verified-badge">✓ Verified</span>
+              {% else %}
+                <span class="unverified-badge">⏳ Pending Review</span>
+              {% endif %}
+            </div>
+            <div class="profile-status-item">
+              <span class="status-label">Specialty</span>
+              <span class="specialty-tag">{{ profile['specialty'] }}</span>
+            </div>
+            <div class="profile-status-item">
+              <span class="status-label">Experience</span>
+              <span style="color:#e8e4dc">
+                {{ profile['years_experience'] }} years
+              </span>
+            </div>
+            <div class="profile-status-item">
+              <span class="status-label">Safety Level</span>
+              <span style="color:#c8973a">
+                {{ profile['safety_badge_level'] }} / 5
+              </span>
+            </div>
+            <div class="profile-status-item">
+              <span class="status-label">Location</span>
+              <span style="color:#e8e4dc">
+                {{ profile['location'] or '—' }}
+              </span>
+            </div>
+            <div class="profile-status-item">
+              <span class="status-label">License</span>
+              <span style="color:#e8e4dc">
+                {{ profile['license_number'] or 'Not provided' }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Messages from Clients -->
+        <div class="dash-table-card" style="margin-bottom:24px"
+             id="messages">
+          <div class="dash-table-header">
+            <h2 class="dash-table-title">
+              💬 Messages from Clients
+            </h2>
+            <span class="dash-table-count">
+              {{ total_messages }} total
+            </span>
+          </div>
+
+          {% if messages %}
+            <table class="dash-table">
+              <thead>
+                <tr>
+                  <th>From</th>
+                  <th>Email</th>
+                  <th>Subject</th>
+                  <th>Message</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for m in messages %}
+                <tr>
+                  <td style="color:#e8e4dc">{{ m['full_name'] }}</td>
+                  <td style="color:#6b7590; font-size:12px">
+                    {{ m['email'] }}
+                  </td>
+                  <td>{{ m['subject'] }}</td>
+                  <td style="color:#6b7590; max-width:250px">
+                    {{ m['message'][:60] }}
+                    {% if m['message']|length > 60 %}…{% endif %}
+                  </td>
+                  <td style="color:#6b7590; font-size:12px">
+                    {{ m['created_at'][:10] }}
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          {% else %}
+            <div style="padding:32px; text-align:center; color:#6b7590">
+              No messages yet. Share your profile to get enquiries!
+            </div>
+          {% endif %}
+        </div>
+
+        <!-- My Reviews -->
+        <div class="dash-table-card" style="margin-bottom:24px"
+             id="reviews">
+          <div class="dash-table-header">
+            <h2 class="dash-table-title">⭐ Client Reviews</h2>
+            <span class="dash-table-count">{{ total_reviews }} total</span>
+          </div>
+
+          {% if reviews %}
+            <table class="dash-table">
+              <thead>
+                <tr>
+                  <th>Client</th>
+                  <th>Rating</th>
+                  <th>Review</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for r in reviews %}
+                <tr>
+                  <td style="color:#e8e4dc">{{ r['full_name'] }}</td>
+                  <td class="gold">
+                    {% for i in range(r['rating']) %}★{% endfor %}
+                    ({{ r['rating'] }}/5)
+                  </td>
+                  <td style="color:#6b7590; max-width:300px">
+                    {{ r['review_text'][:80] }}
+                    {% if r['review_text']|length > 80 %}…{% endif %}
+                  </td>
+                  <td style="color:#6b7590; font-size:12px">
+                    {{ r['created_at'][:10] }}
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          {% else %}
+            <div style="padding:32px; text-align:center; color:#6b7590">
+              No reviews yet. Ask your clients to leave a review!
+            </div>
+          {% endif %}
+        </div>
+
+        <!-- My Photos -->
+        <div class="dash-table-card" id="photos">
+          <div class="dash-table-header">
+            <h2 class="dash-table-title">📷 Project Photos</h2>
+            <span class="dash-table-count">
+              {{ total_photos }} uploaded
+            </span>
+          </div>
+
+          {% if photos %}
+  <div style="padding:20px; display:grid;
+              grid-template-columns:repeat(auto-fill, minmax(160px,1fr));
+              gap:12px">
+    {% for photo in photos %}
+    <div style="position:relative; border-radius:6px;
+                overflow:hidden; background:#0f1318;
+                border:1px solid rgba(255,255,255,0.07)">
+
+      <img src="/static/uploads/{{ photo['filename'] }}"
+           alt="{{ photo['caption'] or 'Project photo' }}"
+           style="width:100%; height:140px; object-fit:cover; display:block">
+
+      <!-- Caption -->
+      {% if photo['caption'] %}
+      <div style="padding:6px 10px; font-size:11px;
+                  color:#5a6478; font-style:italic;
+                  border-top:1px solid rgba(255,255,255,0.06)">
+        {{ photo['caption'] }}
+      </div>
+      {% endif %}
+
+      <!-- Delete button -->
+      <form method="POST"
+            action="/api/photos/delete/{{ photo['id'] }}"
+            onsubmit="return confirm('Delete this photo?')">
+        <button type="submit"
+                style="position:absolute; top:6px; right:6px;
+                       background:rgba(217,85,85,0.85);
+                       color:#fff; border:none; border-radius:4px;
+                       width:26px; height:26px; font-size:14px;
+                       cursor:pointer; display:flex;
+                       align-items:center; justify-content:center;
+                       transition:background 0.2s"
+                onmouseover="this.style.background='rgba(217,85,85,1)'"
+                onmouseout="this.style.background='rgba(217,85,85,0.85)'"
+                title="Delete photo">
+          ✕
+        </button>
+      </form>
+
+    </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div style="padding:32px; text-align:center; color:#5a6478">
+    No photos yet.
+  </div>
+{% endif %}
+
+          <!-- Upload more photos -->
+          <div style="padding:20px; border-top:1px solid rgba(255,255,255,0.06)">
+            <form method="POST"
+                  action="/api/upload-photos/{{ profile['id'] }}"
+                  enctype="multipart/form-data"
+                  style="display:flex; gap:12px; align-items:flex-end; flex-wrap:wrap">
+              <div class="field-group" style="flex:1; min-width:200px; margin:0">
+                <label>CAPTION</label>
+                <input type="text" name="caption"
+                       placeholder="Project description…">
+              </div>
+              <div class="field-group" style="flex:1; min-width:200px; margin:0">
+                <label>PHOTOS</label>
+                <input type="file" name="photos" multiple
+                       accept="image/jpeg,image/png"
+                       style="color:#6b7590; font-size:13px; padding:10px 0">
+              </div>
+              <button type="submit" class="btn-primary"
+                      style="padding:12px 24px; white-space:nowrap">
+                Upload →
+              </button>
+            </form>
+          </div>
+        </div>
+
+      {% endif %}
+    </main>
+  </div>
+
+</body>
+</html>

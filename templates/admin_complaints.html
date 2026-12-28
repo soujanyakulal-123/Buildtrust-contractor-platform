@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ page_title }}</title>
+  <link rel="stylesheet" href="/static/css/style.css?v=5">
+</head>
+<body>
+{% include "partials/_nav.html" %}
+
+<div class="dashboard-layout">
+  <aside class="sidebar">
+    <div class="sidebar-title">Admin Panel</div>
+    <nav class="sidebar-nav">
+      <a href="/admin"             class="sidebar-link">📊 Overview</a>
+      <a href="/admin/contractors" class="sidebar-link">👷 Contractors</a>
+      <a href="/admin/users"       class="sidebar-link">👥 Users</a>
+      <a href="/admin/reviews"     class="sidebar-link">⭐ Reviews</a>
+      <a href="/admin/messages"    class="sidebar-link">💬 Messages</a>
+      <a href="/admin/complaints" class="sidebar-link">⚑ Complaints</a>
+      <a href="/admin/analytics"   class="sidebar-link">📈 Analytics</a>
+    </nav>
+  </aside>
+
+  <main class="dashboard-main">
+
+    <div style="margin-bottom:28px">
+      <h1 class="dash-title">Complaint Management</h1>
+      <p class="dash-sub">Review, investigate and resolve client complaints</p>
+    </div>
+
+    <!-- KPI row -->
+    <div class="dash-stats" style="margin-bottom:24px">
+      <div class="dash-stat-card" style="border-top:2px solid #d97706">
+        <div class="dash-stat-num" style="color:#d97706">{{ total_pending }}</div>
+        <div class="dash-stat-label">Pending</div>
+      </div>
+      <div class="dash-stat-card" style="border-top:2px solid #20c4a8">
+        <div class="dash-stat-num" style="color:#20c4a8">{{ total_investigating }}</div>
+        <div class="dash-stat-label">Investigating</div>
+      </div>
+      <div class="dash-stat-card" style="border-top:2px solid #28a86e">
+        <div class="dash-stat-num" style="color:#28a86e">{{ total_resolved }}</div>
+        <div class="dash-stat-label">Resolved</div>
+      </div>
+      <div class="dash-stat-card" style="border-top:2px solid #d95555">
+        <div class="dash-stat-num" style="color:#d95555">{{ total_high }}</div>
+        <div class="dash-stat-label">High Severity</div>
+      </div>
+    </div>
+
+    <!-- Complaints list -->
+    {% if complaints %}
+      {% for c in complaints %}
+      <div style="background:#141a22; border:1px solid rgba(255,255,255,0.07);
+                  border-radius:8px; padding:22px; margin-bottom:14px;
+                  border-left:3px solid
+                  {% if c['severity'] == 'high' %}#d95555
+                  {% elif c['severity'] == 'medium' %}#d97706
+                  {% else %}#28a86e{% endif %}">
+
+        <!-- Header row -->
+        <div style="display:flex; align-items:flex-start;
+                    justify-content:space-between; gap:16px;
+                    margin-bottom:14px; flex-wrap:wrap">
+          <div>
+            <div style="display:flex; align-items:center; gap:10px;
+                        flex-wrap:wrap; margin-bottom:6px">
+              <h3 style="font-family:serif; font-size:17px; color:#ece8e1; margin:0">
+                {{ c['subject'] }}
+              </h3>
+              <span style="font-family:monospace; font-size:9px;
+                           letter-spacing:1px; text-transform:uppercase;
+                           padding:3px 9px; border-radius:20px; border:1px solid;
+                           {% if c['status'] == 'pending' %}
+                             background:rgba(217,119,6,0.1);color:#d97706;border-color:rgba(217,119,6,0.25);
+                           {% elif c['status'] == 'investigating' %}
+                             background:rgba(32,196,168,0.1);color:#20c4a8;border-color:rgba(32,196,168,0.25);
+                           {% elif c['status'] == 'resolved' %}
+                             background:rgba(40,168,110,0.1);color:#28a86e;border-color:rgba(40,168,110,0.25);
+                           {% else %}
+                             background:rgba(90,100,120,0.1);color:#5a6478;border-color:rgba(90,100,120,0.25);
+                           {% endif %}">
+                {% if c['status'] == 'pending' %}⏳
+                {% elif c['status'] == 'investigating' %}🔍
+                {% elif c['status'] == 'resolved' %}✓
+                {% else %}—{% endif %}
+                {{ c['status']|capitalize }}
+              </span>
+              <span style="font-family:monospace; font-size:9px;
+                           padding:2px 8px; border-radius:3px;
+                           {% if c['severity'] == 'high' %}background:rgba(217,85,85,0.1);color:#d95555;
+                           {% elif c['severity'] == 'medium' %}background:rgba(217,119,6,0.1);color:#d97706;
+                           {% else %}background:rgba(40,168,110,0.1);color:#28a86e;{% endif %}">
+                {{ (c['severity'] or 'medium')|upper }}
+              </span>
+              <span style="font-family:monospace; font-size:10px; color:#5a6478">
+                #BT-{{ '%04d'|format(c['id']) }}
+              </span>
+            </div>
+            <div style="font-size:12px; color:#5a6478;
+                        display:flex; gap:16px; flex-wrap:wrap">
+              <span>👤 <strong style="color:#c49b3a">{{ c['client_name'] }}</strong> (@{{ c['client_username'] }})</span>
+              <span>🏗 {{ c['business_name'] }}</span>
+              <span>📅 {{ c['created_at'][:10] }}</span>
+            </div>
+          </div>
+          <form method="POST" action="/admin/complaints/delete/{{ c['id'] }}"
+                onsubmit="return confirm('Delete this complaint permanently?')">
+            <button type="submit"
+                    style="background:rgba(217,85,85,0.08);color:#d95555;
+                           border:1px solid rgba(217,85,85,0.2);border-radius:5px;
+                           padding:6px 14px;font-size:12px;cursor:pointer">
+              🗑 Delete
+            </button>
+          </form>
+        </div>
+
+        <!-- Description -->
+        <div style="background:rgba(0,0,0,0.2); border-radius:6px;
+                    padding:14px; margin-bottom:16px;
+                    border:1px solid rgba(255,255,255,0.05)">
+          <div style="font-family:monospace; font-size:9px; letter-spacing:1px;
+                      text-transform:uppercase; color:#5a6478; margin-bottom:8px">
+            Client's Complaint
+          </div>
+          <p style="font-size:13px; color:rgba(236,232,225,0.75); line-height:1.7; margin:0">
+            {{ c['description'] }}
+          </p>
+        </div>
+
+        <!-- Previous admin response -->
+        {% if c['admin_response'] %}
+        <div style="background:rgba(40,168,110,0.06);
+                    border:1px solid rgba(40,168,110,0.2);
+                    border-radius:6px; padding:12px 14px; margin-bottom:16px">
+          <div style="font-family:monospace; font-size:9px; letter-spacing:1px;
+                      text-transform:uppercase; color:#28a86e; margin-bottom:6px">
+            Previous Admin Response
+          </div>
+          <p style="font-size:13px; color:rgba(236,232,225,0.75); line-height:1.65; margin:0">
+            {{ c['admin_response'] }}
+          </p>
+          {% if c['resolved_at'] %}
+          <div style="font-family:monospace; font-size:10px; color:#5a6478; margin-top:6px">
+            Resolved {{ c['resolved_at'][:10] }}
+          </div>
+          {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Admin response form -->
+        {% if c['status'] != 'resolved' %}
+        <form method="POST"
+              action="/admin/complaints/respond/{{ c['id'] }}"
+              style="background:rgba(196,155,58,0.04);
+                     border:1px solid rgba(196,155,58,0.15);
+                     border-radius:6px; padding:16px">
+          <div style="font-family:monospace; font-size:9px; letter-spacing:1px;
+                      text-transform:uppercase; color:#c49b3a; margin-bottom:12px">
+            🛡 Admin Response
+          </div>
+
+          <textarea name="admin_response" rows="3" required
+                    placeholder="Write your response to the client. Explain what action will be taken or has been taken…"
+                    style="width:100%; background:#0a0c0f;
+                           border:1px solid rgba(255,255,255,0.07);
+                           border-radius:6px; padding:10px 14px;
+                           color:#ece8e1; font-size:13px; outline:none;
+                           resize:vertical; line-height:1.6;
+                           margin-bottom:12px;
+                           transition:border-color 0.2s"
+                    onfocus="this.style.borderColor='#c49b3a'"
+                    onblur="this.style.borderColor='rgba(255,255,255,0.07)'">{{ c['admin_response'] or '' }}</textarea>
+
+          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap">
+            <label style="font-family:monospace; font-size:10px;
+                          letter-spacing:1px; text-transform:uppercase;
+                          color:#5a6478">
+              Update Status:
+            </label>
+            <select name="new_status"
+                    style="background:#0a0c0f; border:1px solid rgba(255,255,255,0.07);
+                           border-radius:5px; padding:8px 12px; color:#ece8e1;
+                           font-size:13px; outline:none">
+              <option value="pending"       {% if c['status']=='pending'       %}selected{% endif %}>⏳ Pending</option>
+              <option value="investigating" {% if c['status']=='investigating' %}selected{% endif %}>🔍 Investigating</option>
+              <option value="resolved"      {% if c['status']=='resolved'      %}selected{% endif %}>✓ Resolved</option>
+              <option value="dismissed"     {% if c['status']=='dismissed'     %}selected{% endif %}>— Dismissed</option>
+            </select>
+            <button type="submit"
+                    style="background:#c49b3a; color:#0a0c0f; border:none;
+                           border-radius:6px; padding:9px 20px; font-size:13px;
+                           font-weight:600; cursor:pointer">
+              Send Response →
+            </button>
+          </div>
+        </form>
+        {% else %}
+        <div style="font-size:12px; color:#28a86e; font-style:italic">
+          ✓ This complaint has been resolved on {{ c['resolved_at'][:10] if c['resolved_at'] else 'N/A' }}
+        </div>
+        {% endif %}
+
+      </div>
+      {% endfor %}
+
+    {% else %}
+      <div style="text-align:center; padding:64px 24px;
+                  background:#141a22; border:1px solid rgba(255,255,255,0.07);
+                  border-radius:10px">
+        <div style="font-size:44px; margin-bottom:14px">✅</div>
+        <h2 style="font-family:serif; font-size:22px; color:#ece8e1; margin-bottom:8px">
+          No Complaints
+        </h2>
+        <p style="color:#5a6478; font-style:italic">
+          All clear — no client complaints have been filed.
+        </p>
+      </div>
+    {% endif %}
+
+  </main>
+</div>
+</body>
+</html>

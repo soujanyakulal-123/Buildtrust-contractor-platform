@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ page_title }}</title>
+  <link rel="stylesheet" href="/static/css/style.css?v=5">
+</head>
+<body>
+  {% include "partials/_nav.html" %}
+
+  <div style="max-width:1100px; margin:0 auto; padding:36px 24px">
+
+    <h1 style="font-family:serif; font-size:32px; margin-bottom:6px">
+      Compare Contractors
+    </h1>
+    <p style="color:#5a6478; font-style:italic; margin-bottom:28px">
+      Side-by-side comparison of up to 3 contractors.
+    </p>
+
+    <!-- Contractor selector -->
+    <form method="GET" action="/compare"
+          style="background:#111820; border:1px solid rgba(255,255,255,0.07);
+                 border-radius:10px; padding:20px; margin-bottom:28px;
+                 display:flex; gap:12px; align-items:flex-end; flex-wrap:wrap">
+      <div style="flex:1; min-width:200px">
+        <label style="font-family:monospace; font-size:10px; letter-spacing:1.5px;
+                      text-transform:uppercase; color:#5a6478; display:block; margin-bottom:6px">
+          Contractor IDs (comma separated, max 3)
+        </label>
+        <input type="text" name="ids" value="{{ ids }}"
+               placeholder="e.g. 1,2,3"
+               style="width:100%; background:#0a0c0f;
+                      border:1px solid rgba(255,255,255,0.07);
+                      border-radius:6px; padding:10px 14px;
+                      color:#ece8e1; font-size:14px; outline:none">
+      </div>
+      <button type="submit"
+              style="background:#c49b3a; color:#0a0c0f; border:none;
+                     border-radius:6px; padding:11px 24px; font-size:13px;
+                     font-weight:600; cursor:pointer">
+        Compare →
+      </button>
+    </form>
+
+    {% if contractors %}
+    <div style="overflow-x:auto">
+      <table style="width:100%; border-collapse:collapse; min-width:600px">
+
+        <!-- Header row -->
+        <thead>
+          <tr>
+            <th style="padding:14px 16px; text-align:left;
+                       font-family:monospace; font-size:9px;
+                       letter-spacing:1.5px; text-transform:uppercase;
+                       color:#5a6478; background:#0a0c0f;
+                       border:1px solid rgba(255,255,255,0.07); width:200px">
+              Criteria
+            </th>
+            {% for c in contractors %}
+            <th style="padding:14px 16px; text-align:center;
+                       background:#111820;
+                       border:1px solid rgba(255,255,255,0.07)">
+              <div style="font-family:serif; font-size:16px; color:#ece8e1;
+                          margin-bottom:4px">
+                {{ c['business_name'] }}
+              </div>
+              <div style="font-family:monospace; font-size:9px; color:#5a6478">
+                {{ c['city'] }}, {{ c['state'] }}
+              </div>
+            </th>
+            {% endfor %}
+          </tr>
+        </thead>
+
+        <tbody>
+          {% set rows = [
+            ('Trust Score',         'trust_score',                '/ 100'),
+            ('Rating',              'avg_rating',                 '★'),
+            ('Reviews',             'review_count',               ' reviews'),
+            ('Experience',          'years_experience',           ' years'),
+            ('Category',            'category',                   ''),
+            ('Specialty',           'specialty',                  ''),
+            ('Employees',           'employees',                  ' staff'),
+            ('Safety Level',        'safety_badge_level',         '/ 5'),
+            ('License',             'license_number',             ''),
+            ('License Authority',   'license_authority',          ''),
+            ('GST Number',          'gst_number',                 ''),
+            ('City',                'city',                       ''),
+            ('State',               'state',                      ''),
+            ('Phone',               'phone',                      ''),
+            ('Completed Projects',  'completed_projects_count',   ' projects'),
+          ] %}
+
+          {% for row_label, row_key, row_suffix in rows %}
+          <tr style="border-bottom:1px solid rgba(255,255,255,0.04)">
+            <td style="padding:12px 16px; font-family:monospace; font-size:11px;
+                       color:#5a6478; font-weight:600; letter-spacing:0.5px;
+                       background:rgba(0,0,0,0.15);
+                       border:1px solid rgba(255,255,255,0.05)">
+              {{ row_label }}
+            </td>
+            {% for c in contractors %}
+            <td style="padding:12px 16px; text-align:center;
+                       border:1px solid rgba(255,255,255,0.05);
+                       {% if row_key == 'trust_score' %}
+                         background:rgba(196,155,58,0.05);
+                       {% endif %}">
+
+              {% if row_key == 'trust_score' %}
+                <div style="font-family:serif; font-size:24px; color:
+                  {% if c['trust_score'] >= 80 %}#28a86e
+                  {% elif c['trust_score'] >= 60 %}#c49b3a
+                  {% else %}#d95555{% endif %}; line-height:1">
+                  {{ c['trust_score'] }}
+                </div>
+                <div style="font-family:monospace; font-size:9px; color:#5a6478">
+                  out of 100
+                </div>
+
+              {% elif row_key == 'avg_rating' %}
+                <span style="color:#c49b3a; font-size:18px; font-family:serif">
+                  {{ c['avg_rating'] }}★
+                </span>
+
+              {% elif row_key == 'safety_badge_level' %}
+                <div style="display:flex; justify-content:center; gap:3px">
+                  {% for i in range(5) %}
+                  <div style="width:14px; height:14px; border-radius:50%;
+                               background:{% if i < c['safety_badge_level'] %}#c49b3a{% else %}#2a3344{% endif %}">
+                  </div>
+                  {% endfor %}
+                </div>
+
+              {% elif row_key == 'license_number' %}
+                <span style="font-family:monospace; font-size:10px; color:#ece8e1">
+                  {{ c['license_number'] or '—' }}
+                </span>
+                {% if c['is_license_verified'] %}
+                  <div style="font-family:monospace; font-size:9px; color:#28a86e; margin-top:2px">
+                    ✓ Verified
+                  </div>
+                {% endif %}
+
+              {% elif row_key == 'gst_number' %}
+                <span style="font-family:monospace; font-size:10px; color:#ece8e1">
+                  {{ c['gst_number'] or '—' }}
+                </span>
+                {% if c['is_gst_verified'] %}
+                  <div style="font-family:monospace; font-size:9px; color:#28a86e; margin-top:2px">
+                    ✓ Verified
+                  </div>
+                {% endif %}
+
+              {% else %}
+                <span style="color:#ece8e1; font-size:13px">
+                  {{ c[row_key] }}{{ row_suffix }}
+                </span>
+              {% endif %}
+
+            </td>
+            {% endfor %}
+          </tr>
+          {% endfor %}
+
+          <!-- View profile row -->
+          <tr>
+            <td style="padding:12px 16px; background:rgba(0,0,0,0.15);
+                       border:1px solid rgba(255,255,255,0.05)"></td>
+            {% for c in contractors %}
+            <td style="padding:12px 16px; text-align:center;
+                       border:1px solid rgba(255,255,255,0.05)">
+              <a href="/contractors/{{ c['id'] }}"
+                 style="display:inline-block; padding:8px 20px;
+                        border:1px solid rgba(196,155,58,0.3);
+                        border-radius:5px; font-size:12px;
+                        color:#c49b3a; transition:all 0.2s"
+                 onmouseover="this.style.background='#c49b3a';this.style.color='#0a0c0f'"
+                 onmouseout="this.style.background='transparent';this.style.color='#c49b3a'">
+                View Profile →
+              </a>
+            </td>
+            {% endfor %}
+          </tr>
+
+        </tbody>
+      </table>
+    </div>
+
+    {% else %}
+      <div style="text-align:center; padding:64px; background:#111820;
+                  border:1px solid rgba(255,255,255,0.07); border-radius:10px">
+        <div style="font-size:48px; margin-bottom:16px">⚖️</div>
+        <h2 style="font-family:serif; font-size:22px; color:#ece8e1; margin-bottom:8px">
+          No Contractors Selected
+        </h2>
+        <p style="color:#5a6478; font-style:italic">
+          Enter contractor IDs above to compare them side by side.
+        </p>
+      </div>
+    {% endif %}
+
+  </div>
+</body>
+</html>

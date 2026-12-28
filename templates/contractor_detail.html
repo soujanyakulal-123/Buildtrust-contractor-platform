@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ page_title }}</title>
+  <link rel="stylesheet" href="/static/css/style.css?v=3">
+</head>
+<body>
+
+ {% include "partials/_nav.html" %}3
+  <div class="page-container">
+
+    <a href="/contractors" class="back-link">← Back to Contractors</a>
+{% if request.query_params.get('updated') %}
+<div style="background:rgba(40,168,110,0.1);
+            border:1px solid rgba(40,168,110,0.25);
+            border-radius:8px; padding:14px 18px;
+            margin-bottom:20px; display:flex;
+            align-items:center; gap:10px">
+  <span style="font-size:18px">✅</span>
+  <span style="color:#28a86e; font-size:14px">
+    Profile updated successfully!
+    Verification has been reset — admin will re-verify your details.
+  </span>
+</div>
+{% endif %}
+    <!-- Profile Header -->
+    <div class="profile-header">
+      <div class="profile-avatar">
+        {{ contractor['business_name'][0] }}
+      </div>
+      <div class="profile-info">
+        <h1 class="profile-name">{{ contractor['business_name'] }}</h1>
+        <span class="specialty-tag">{{ contractor['specialty'] }}</span>
+        {% if contractor['is_verified'] %}
+          <span class="verified-badge">✓ Verified</span>
+        {% else %}
+          <span class="unverified-badge">⏳ Pending Verification</span>
+        {% endif %}
+      </div>
+    </div>
+    <!-- Bio Section -->
+{% if contractor['bio'] %}
+<div style="background:#141a22; border:1px solid rgba(255,255,255,0.07);
+            border-radius:10px; padding:24px; margin-bottom:20px">
+  <div style="font-family:monospace; font-size:10px; letter-spacing:2px;
+              text-transform:uppercase; color:#c49b3a; margin-bottom:14px">
+    About the Company
+  </div>
+  <p style="font-size:14px; color:rgba(236,232,225,0.8);
+            line-height:1.8; margin:0">
+    {{ contractor['bio'] }}
+  </p>
+</div>
+{% endif %}
+
+<!-- Stats Row -->
+<div style="display:grid;
+            grid-template-columns:repeat(auto-fill, minmax(140px,1fr));
+            gap:14px; margin-bottom:20px">
+
+  <!-- Rating -->
+  <div style="background:#141a22; border:1px solid rgba(255,255,255,0.07);
+              border-radius:8px; padding:18px; text-align:center;
+              border-top:2px solid #c49b3a">
+    <div style="font-family:serif; font-size:32px; color:#c49b3a;
+                line-height:1; margin-bottom:6px">
+      {{ contractor['avg_rating'] or '—' }}
+    </div>
+    <div style="font-family:monospace; font-size:9px; color:#5a6478;
+                letter-spacing:1.5px; text-transform:uppercase">
+      Avg Rating ★
+    </div>
+  </div>
+
+  <!-- Reviews -->
+  <div style="background:#141a22; border:1px solid rgba(255,255,255,0.07);
+              border-radius:8px; padding:18px; text-align:center;
+              border-top:2px solid #20c4a8">
+    <div style="font-family:serif; font-size:32px; color:#20c4a8;
+                line-height:1; margin-bottom:6px">
+      {{ contractor['review_count'] }}
+    </div>
+    <div style="font-family:monospace; font-size:9px; color:#5a6478;
+                letter-spacing:1.5px; text-transform:uppercase">
+      Reviews
+    </div>
+  </div>
+
+  <!-- Years Experience -->
+  <div style="background:#141a22; border:1px solid rgba(255,255,255,0.07);
+              border-radius:8px; padding:18px; text-align:center;
+              border-top:2px solid #4a90d9">
+    <div style="font-family:serif; font-size:32px; color:#4a90d9;
+                line-height:1; margin-bottom:6px">
+      {{ contractor['years_experience'] }}
+    </div>
+    <div style="font-family:monospace; font-size:9px; color:#5a6478;
+                letter-spacing:1.5px; text-transform:uppercase">
+      Yrs Experience
+    </div>
+  </div>
+
+  <!-- Employees -->
+  <div style="background:#141a22; border:1px solid rgba(255,255,255,0.07);
+              border-radius:8px; padding:18px; text-align:center;
+              border-top:2px solid #8b5cf6">
+    <div style="font-family:serif; font-size:32px; color:#8b5cf6;
+                line-height:1; margin-bottom:6px">
+      {{ contractor['employee_count'] or '—' }}
+    </div>
+    <div style="font-family:monospace; font-size:9px; color:#5a6478;
+                letter-spacing:1.5px; text-transform:uppercase">
+      Employees
+    </div>
+  </div>
+
+  <!-- Completed Projects -->
+  <div style="background:#141a22; border:1px solid rgba(255,255,255,0.07);
+              border-radius:8px; padding:18px; text-align:center;
+              border-top:2px solid #28a86e">
+    <div style="font-family:serif; font-size:32px; color:#28a86e;
+                line-height:1; margin-bottom:6px">
+      {{ contractor['completed_projects'] or 0 }}
+    </div>
+    <div style="font-family:monospace; font-size:9px; color:#5a6478;
+                letter-spacing:1.5px; text-transform:uppercase">
+      Projects Done
+    </div>
+  </div>
+
+  <!-- Trust Score -->
+  <div style="background:#141a22; border:1px solid rgba(255,255,255,0.07);
+              border-radius:8px; padding:18px; text-align:center;
+              border-top:2px solid
+              {% if (contractor['trust_score'] or 0) >= 80 %}#28a86e
+              {% elif (contractor['trust_score'] or 0) >= 50 %}#c49b3a
+              {% else %}#d95555{% endif %}">
+    <div style="font-family:serif; font-size:32px; line-height:1;
+                margin-bottom:6px;
+                color:{% if (contractor['trust_score'] or 0) >= 80 %}#28a86e
+                {% elif (contractor['trust_score'] or 0) >= 50 %}#c49b3a
+                {% else %}#d95555{% endif %}">
+      {{ contractor['trust_score'] or 0 }}
+    </div>
+    <div style="font-family:monospace; font-size:9px; color:#5a6478;
+                letter-spacing:1.5px; text-transform:uppercase">
+      Trust Score
+    </div>
+  </div>
+
+</div>
+
+<!-- Details Grid -->
+<div style="display:grid; grid-template-columns:1fr 1fr;
+            gap:16px; margin-bottom:20px">
+
+  <!-- Business Details -->
+  <div style="background:#141a22; border:1px solid rgba(255,255,255,0.07);
+              border-radius:10px; padding:22px">
+    <div style="font-family:monospace; font-size:10px; letter-spacing:2px;
+                text-transform:uppercase; color:#c49b3a; margin-bottom:16px">
+      🏢 Business Details
+    </div>
+    {% for key, val in [
+      ('Owner',       contractor['owner_name']   or '—'),
+      ('Category',    contractor['category']      or '—'),
+      ('Specialty',   contractor['specialty']     or '—'),
+      ('Employees',   (contractor['employee_count'] or '—')|string),
+      ('City',        contractor['city']          or '—'),
+      ('State',       contractor['state']         or '—'),
+      ('Phone',       contractor['phone']         or '—'),
+      ('Website',     contractor['website']       or '—'),
+    ] %}
+    <div style="display:flex; justify-content:space-between;
+                align-items:center; padding:9px 0;
+                border-bottom:1px solid rgba(255,255,255,0.04)">
+      <span style="font-size:12px; color:#5a6478">{{ key }}</span>
+      <span style="font-size:13px; color:#ece8e1;
+                   text-align:right; max-width:200px;
+                   overflow:hidden; text-overflow:ellipsis;
+                   {% if key == 'Category' %}color:#c49b3a; font-weight:500{% endif %}">
+        {{ val }}
+      </span>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Licence & Compliance -->
+  <div style="background:#141a22; border:1px solid rgba(255,255,255,0.07);
+              border-radius:10px; padding:22px">
+    <div style="font-family:monospace; font-size:10px; letter-spacing:2px;
+                text-transform:uppercase; color:#c49b3a; margin-bottom:16px">
+      📋 Licence & Compliance
+    </div>
+    <div style="display:flex; justify-content:space-between;
+                align-items:center; padding:9px 0;
+                border-bottom:1px solid rgba(255,255,255,0.04)">
+      <span style="font-size:12px; color:#5a6478">Licence No.</span>
+      <span style="font-family:monospace; font-size:11px; color:#ece8e1">
+        {{ contractor['license_number'] or '—' }}
+      </span>
+    </div>
+    <div style="display:flex; justify-content:space-between;
+                align-items:center; padding:9px 0;
+                border-bottom:1px solid rgba(255,255,255,0.04)">
+      <span style="font-size:12px; color:#5a6478">Class</span>
+      <span style="font-size:13px; color:#c49b3a; font-weight:500">
+        {{ contractor['license_class'] or '—' }}
+      </span>
+    </div>
+    <div style="display:flex; justify-content:space-between;
+                align-items:center; padding:9px 0;
+                border-bottom:1px solid rgba(255,255,255,0.04)">
+      <span style="font-size:12px; color:#5a6478">Authority</span>
+      <span style="font-size:13px; color:#ece8e1">
+        {{ contractor['license_authority'] or '—' }}
+      </span>
+    </div>
+    <div style="display:flex; justify-content:space-between;
+                align-items:center; padding:9px 0;
+                border-bottom:1px solid rgba(255,255,255,0.04)">
+      <span style="font-size:12px; color:#5a6478">Expiry</span>
+      <span style="font-size:13px;
+                   color:{% if contractor['license_expiry'] and contractor['license_expiry'] < '2025-12-31' %}#d95555{% else %}#ece8e1{% endif %}">
+        {{ contractor['license_expiry'] or '—' }}
+      </span>
+    </div>
+    <div style="display:flex; justify-content:space-between;
+                align-items:center; padding:9px 0;
+                border-bottom:1px solid rgba(255,255,255,0.04)">
+      <span style="font-size:12px; color:#5a6478">GST Number</span>
+      <span style="font-family:monospace; font-size:11px; color:#ece8e1">
+        {{ contractor['gst_number'] or '—' }}
+      </span>
+    </div>
+    <div style="display:flex; justify-content:space-between;
+                align-items:center; padding:9px 0">
+      <span style="font-size:12px; color:#5a6478">Licence Verified</span>
+      {% if contractor['is_license_verified'] %}
+        <span style="font-family:monospace; font-size:9px;
+                     padding:3px 9px; border-radius:3px;
+                     background:rgba(40,168,110,0.1); color:#28a86e;
+                     border:1px solid rgba(40,168,110,0.25)">
+          ✓ Verified
+        </span>
+      {% else %}
+        <span style="font-family:monospace; font-size:9px;
+                     padding:3px 9px; border-radius:3px;
+                     background:rgba(217,119,6,0.1); color:#d97706;
+                     border:1px solid rgba(217,119,6,0.25)">
+          ⏳ Pending
+        </span>
+      {% endif %}
+    </div>
+  </div>
+
+</div>
+
+<!-- Budget Range -->
+{% if contractor['min_project_budget_cents'] or contractor['max_project_budget_cents'] %}
+<div style="background:#141a22; border:1px solid rgba(196,155,58,0.15);
+            border-radius:10px; padding:22px; margin-bottom:20px">
+  <div style="font-family:monospace; font-size:10px; letter-spacing:2px;
+              text-transform:uppercase; color:#c49b3a; margin-bottom:16px">
+    💰 Project Budget Range
+  </div>
+  <div style="display:flex; align-items:center; gap:16px">
+    <div style="text-align:center">
+      <div style="font-family:serif; font-size:24px; color:#c49b3a">
+        {% if contractor['min_project_budget_cents'] and contractor['min_project_budget_cents'] > 0 %}
+          ₹{{ "{:,.0f}".format(contractor['min_project_budget_cents'] / 10000000) }} L
+        {% else %}
+          Open
+        {% endif %}
+      </div>
+      <div style="font-family:monospace; font-size:9px;
+                  color:#5a6478; text-transform:uppercase;
+                  letter-spacing:1px; margin-top:4px">
+        Minimum
+      </div>
+    </div>
+    <div style="flex:1; height:4px; background:rgba(255,255,255,0.06);
+                border-radius:2px; overflow:hidden">
+      <div style="height:100%; background:linear-gradient(to right,#c49b3a,#e8bf6a);
+                  border-radius:2px"></div>
+    </div>
+    <div style="text-align:center">
+      <div style="font-family:serif; font-size:24px; color:#c49b3a">
+        {% if contractor['max_project_budget_cents'] and contractor['max_project_budget_cents'] > 0 %}
+          ₹{{ "{:,.0f}".format(contractor['max_project_budget_cents'] / 10000000) }} L
+        {% else %}
+          No Limit
+        {% endif %}
+      </div>
+      <div style="font-family:monospace; font-size:9px;
+                  color:#5a6478; text-transform:uppercase;
+                  letter-spacing:1px; margin-top:4px">
+        Maximum
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+    <!-- Trust Score card -->
+<div style="background:#111820; border:1px solid rgba(255,255,255,0.07);
+            border-radius:8px; padding:20px; margin-bottom:24px">
+
+  <div style="display:flex; align-items:center;
+              justify-content:space-between; margin-bottom:16px">
+    <h2 style="font-family:serif; font-size:16px; font-style:italic">
+      🔐 Trust Score
+    </h2>
+    <a href="/api/trust-score/{{ contractor['id'] }}"
+       target="_blank"
+       style="font-family:monospace; font-size:9px; color:#5a6478;
+              letter-spacing:1px; text-transform:uppercase">
+      View Breakdown →
+    </a>
+  </div>
+
+  <div style="display:flex; align-items:center; gap:20px; flex-wrap:wrap">
+
+    <!-- Score circle -->
+    <div style="text-align:center; flex-shrink:0">
+      <div style="font-family:serif; font-size:48px; line-height:1;
+                  color:{% if contractor['trust_score'] >= 80 %}#28a86e
+                  {% elif contractor['trust_score'] >= 60 %}#c49b3a
+                  {% else %}#d95555{% endif %}">
+        {{ contractor['trust_score'] }}
+      </div>
+      <div style="font-family:monospace; font-size:9px; color:#5a6478;
+                  letter-spacing:1.5px; text-transform:uppercase; margin-top:4px">
+        Out of 100
+      </div>
+    </div>
+
+    <!-- Breakdown bars -->
+    <div style="flex:1; min-width:200px; display:flex;
+                flex-direction:column; gap:8px">
+
+      <!-- License verified -->
+      <div>
+        <div style="display:flex; justify-content:space-between;
+                    font-size:11px; margin-bottom:3px">
+          <span style="color:#ece8e1">License Verified</span>
+          <span style="font-family:monospace; color:
+            {% if contractor['is_license_verified'] %}#28a86e{% else %}#5a6478{% endif %}">
+            {% if contractor['is_license_verified'] %}+30{% else %}+0{% endif %} / 30
+          </span>
+        </div>
+        <div style="height:4px; background:#2a3344; border-radius:2px; overflow:hidden">
+          <div style="height:100%; background:#28a86e; border-radius:2px;
+                      width:{% if contractor['is_license_verified'] %}100{% else %}0{% endif %}%">
+          </div>
+        </div>
+      </div>
+
+      <!-- GST verified -->
+      <div>
+        <div style="display:flex; justify-content:space-between;
+                    font-size:11px; margin-bottom:3px">
+          <span style="color:#ece8e1">GST Verified</span>
+          <span style="font-family:monospace; color:
+            {% if contractor['is_gst_verified'] %}#28a86e{% else %}#5a6478{% endif %}">
+            {% if contractor['is_gst_verified'] %}+20{% else %}+0{% endif %} / 20
+          </span>
+        </div>
+        <div style="height:4px; background:#2a3344; border-radius:2px; overflow:hidden">
+          <div style="height:100%; background:#4a90d9; border-radius:2px;
+                      width:{% if contractor['is_gst_verified'] %}100{% else %}0{% endif %}%">
+          </div>
+        </div>
+      </div>
+
+      <!-- Reviews -->
+      <div>
+        <div style="display:flex; justify-content:space-between;
+                    font-size:11px; margin-bottom:3px">
+          <span style="color:#ece8e1">Reviews & Ratings</span>
+          <span style="font-family:monospace; color:#c49b3a">
+            +{{ [25, ((contractor['avg_rating'] or 0) / 5.0 * 25)|int]|min }} / 25
+          </span>
+        </div>
+        <div style="height:4px; background:#2a3344; border-radius:2px; overflow:hidden">
+          <div style="height:100%; background:#c49b3a; border-radius:2px;
+                      width:{{ [100, ((contractor['avg_rating'] or 0) / 5.0 * 100)|int]|min }}%">
+          </div>
+        </div>
+      </div>
+
+      <!-- Experience -->
+      <div>
+        <div style="display:flex; justify-content:space-between;
+                    font-size:11px; margin-bottom:3px">
+          <span style="color:#ece8e1">Experience</span>
+          <span style="font-family:monospace; color:#a78bfa">
+            +{% if contractor['years_experience'] >= 20 %}15
+            {% elif contractor['years_experience'] >= 10 %}10
+            {% elif contractor['years_experience'] >= 5 %}7
+            {% elif contractor['years_experience'] >= 2 %}4
+            {% else %}0{% endif %} / 15
+          </span>
+        </div>
+        <div style="height:4px; background:#2a3344; border-radius:2px; overflow:hidden">
+          <div style="height:100%; background:#a78bfa; border-radius:2px;
+                      width:{{ [100, (contractor['years_experience'] / 20 * 100)|int]|min }}%">
+          </div>
+        </div>
+      </div>
+
+      <!-- Complaint free -->
+      <div>
+        <div style="display:flex; justify-content:space-between;
+                    font-size:11px; margin-bottom:3px">
+          <span style="color:#ece8e1">Complaint Free</span>
+          <span style="font-family:monospace; color:
+            {% if contractor['complaint_count'] == 0 %}#28a86e
+            {% else %}#d95555{% endif %}">
+            {% if contractor['complaint_count'] == 0 %}+10
+            {% elif contractor['complaint_count'] <= 2 %}+5
+            {% else %}+0{% endif %} / 10
+          </span>
+        </div>
+        <div style="height:4px; background:#2a3344; border-radius:2px; overflow:hidden">
+          <div style="height:100%; border-radius:2px;
+                      background:{% if contractor['complaint_count'] == 0 %}#28a86e
+                      {% else %}#d95555{% endif %};
+                      width:{% if contractor['complaint_count'] == 0 %}100
+                      {% elif contractor['complaint_count'] <= 2 %}50
+                      {% else %}0{% endif %}%">
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Verification badges row -->
+  <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:16px;
+              padding-top:16px; border-top:1px solid rgba(255,255,255,0.06)">
+    {% if contractor['is_verified'] %}
+    <span style="font-family:monospace; font-size:9px; letter-spacing:1px;
+                 text-transform:uppercase; padding:4px 10px; border-radius:3px;
+                 background:rgba(40,168,110,0.1); color:#28a86e;
+                 border:1px solid rgba(40,168,110,0.25)">
+      ✓ Verified Contractor
+    </span>
+    {% endif %}
+    {% if contractor['is_license_verified'] %}
+    <span style="font-family:monospace; font-size:9px; letter-spacing:1px;
+                 text-transform:uppercase; padding:4px 10px; border-radius:3px;
+                 background:rgba(74,144,217,0.1); color:#4a90d9;
+                 border:1px solid rgba(74,144,217,0.25)">
+      ✓ License Verified
+    </span>
+    {% endif %}
+    {% if contractor['is_gst_verified'] %}
+    <span style="font-family:monospace; font-size:9px; letter-spacing:1px;
+                 text-transform:uppercase; padding:4px 10px; border-radius:3px;
+                 background:rgba(167,139,250,0.1); color:#a78bfa;
+                 border:1px solid rgba(167,139,250,0.25)">
+      ✓ GST Verified
+    </span>
+    {% endif %}
+  </div>
+
+</div>
+
+
+
+    <!-- Stats -->
+    <div class="profile-stats">
+      <div class="profile-stat">
+        <span class="stat-value">{{ contractor['avg_rating'] }} ★</span>
+        <span class="stat-label">Rating</span>
+      </div>
+      <div class="profile-stat">
+        <span class="stat-value">{{ contractor['review_count'] }}</span>
+        <span class="stat-label">Reviews</span>
+      </div>
+      <div class="profile-stat">
+        <span class="stat-value">{{ contractor['years_experience'] }} yrs</span>
+        <span class="stat-label">Experience</span>
+      </div>
+      <!-- Projects completed stat -->
+<div class="profile-stat">
+   <span class="stat-value">{{ project_count }}</span>
+  <span class="stat-label">Projects Done</span>
+  <a href="/contractors/{{ contractor['id'] }}/projects"
+   style="display:inline-flex; align-items:center; gap:6px;
+          font-family:monospace; font-size:10px; color:#c49b3a;
+          letter-spacing:1px; text-transform:uppercase;
+          margin-top:12px">
+  View All Projects →
+</a>
+</div>
+
+<!-- Link to view all projects -->
+
+      <div class="profile-stat">
+        <span class="stat-value">{{ contractor['safety_badge_level'] }}/5</span>
+        <span class="stat-label">Safety Level</span>
+      </div>
+    </div>
+    <!-- Milestone Badges -->
+    {% if contractor['id'] %}
+    {% set badges_query = [] %}
+    <div style="margin-bottom:28px">
+      <div style="display:flex; align-items:center;
+                  justify-content:space-between; margin-bottom:14px">
+        <h2 style="font-family:serif; font-size:18px; font-style:italic">
+          🏅 Milestone Badges
+        </h2>
+        <a href="/contractors/{{ contractor['id'] }}/badges"
+           style="font-family:monospace; font-size:10px; color:#c8973a;
+                  letter-spacing:1px; text-transform:uppercase">
+          View All →
+        </a>
+      </div>
+
+      {% if badges %}
+        <div style="display:flex; flex-wrap:wrap; gap:10px">
+          {% for badge in badges %}
+          <div style="background:#171d2e;
+                      border:1px solid rgba(255,255,255,0.08);
+                      border-radius:6px; padding:10px 14px;
+                      display:flex; align-items:center; gap:8px">
+            <span style="font-size:18px">{{ badge['badge_icon'] }}</span>
+            <div>
+              <div style="font-size:12px; color:#e8e4dc; font-weight:500">
+                {{ badge['badge_name'] }}
+              </div>
+              <div style="font-family:monospace; font-size:9px;
+                          color:#3dba7e; margin-top:1px">
+                ✓ Verified {{ badge['awarded_at'][:10] }}
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p style="color:#6b7590; font-style:italic; font-size:13px">
+          No milestone badges earned yet.
+        </p>
+      {% endif %}
+    </div>
+    {% endif %}
+
+
+    <!-- Details -->
+    <div class="detail-grid">
+      <div class="detail-card">
+        <h2 class="detail-title">About</h2>
+        <div class="detail-row">
+          <span class="detail-label">Business Name</span>
+          <span class="detail-value">{{ contractor['business_name'] }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Specialty</span>
+          <span class="detail-value">{{ contractor['specialty'] }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Experience</span>
+          <span class="detail-value">
+            {{ contractor['years_experience'] }} years
+          </span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">License Number</span>
+          <span class="detail-value">
+            {{ contractor['license_number'] or 'Not provided' }}
+          </span>
+        </div>
+      </div>
+
+      <div class="detail-card">
+        <h2 class="detail-title">Reputation</h2>
+        <div class="detail-row">
+          <span class="detail-label">Average Rating</span>
+          <span class="detail-value gold">
+            {{ contractor['avg_rating'] }} / 5.0 ★
+          </span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Total Reviews</span>
+          <span class="detail-value">{{ contractor['review_count'] }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Safety Badge</span>
+          <span class="detail-value">
+            {{ contractor['safety_badge_level'] }} / 5
+          </span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Status</span>
+          <span class="detail-value">
+            {% if contractor['is_verified'] %}
+              ✓ Verified
+            {% else %}
+              ⏳ Pending
+            {% endif %}
+          </span>
+        </div>
+      </div>
+    </div>
+    <div class="detail-card">
+  <h2 class="detail-title">Budget Range</h2>
+  <div class="detail-row">
+    <span class="detail-label">Minimum Project</span>
+    <span class="detail-value">
+      {% if contractor['min_project_budget_cents']
+            and contractor['min_project_budget_cents'] > 0 %}
+        ₹{{ "{:,.0f}".format(
+              contractor['min_project_budget_cents'] / 10000000
+            ) }} Lakhs
+      {% else %}
+        <span style="color:#5a6478;font-style:italic">Not set</span>
+      {% endif %}
+    </span>
+  </div>
+  <div class="detail-row">
+    <span class="detail-label">Maximum Project</span>
+    <span class="detail-value">
+      {% if contractor['max_project_budget_cents']
+            and contractor['max_project_budget_cents'] > 0 %}
+        ₹{{ "{:,.0f}".format(
+              contractor['max_project_budget_cents'] / 10000000
+            ) }} Lakhs
+      {% else %}
+        <span style="color:#5a6478;font-style:italic">Not set</span>
+      {% endif %}
+    </span>
+  </div>
+</div>
+
+    <!-- Project Photos -->
+    <div class="photos-section">
+      <h2 class="detail-title" style="font-size:18px; margin-bottom:20px">
+        Project Photos ({{ photos|length }})
+      </h2>
+
+      {% if photos %}
+        <div class="photos-grid">
+          {% for photo in photos %}
+          <div class="photo-card">
+            <img src="/static/uploads/{{ photo['filename'] }}"
+                 alt="{{ photo['caption'] or 'Project photo' }}"
+                 class="project-photo">
+            {% if photo['caption'] %}
+              <p class="photo-caption">{{ photo['caption'] }}</p>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="empty-state" style="padding:16px 0">
+          No project photos uploaded yet.
+        </p>
+      {% endif %}
+
+      <!-- Upload more photos — only shown to profile owner -->
+      {% if user and is_owner %}
+        <div class="upload-more-card">
+          <h3 style="color:#e8e4dc; margin-bottom:16px; font-size:15px">
+            Add More Photos
+          </h3>
+          <form method="POST"
+                action="/api/upload-photos/{{ contractor['id'] }}"
+                enctype="multipart/form-data">
+
+            <div class="field-group">
+              <label for="upload-caption">CAPTION (optional)</label>
+              <input type="text" id="upload-caption"
+                     name="caption"
+                     placeholder="e.g. Commercial roofing project 2025">
+            </div>
+
+            <div class="field-group">
+              <label>PHOTOS</label>
+              <div class="photo-upload-area">
+                <input type="file" id="photo-input"
+                       name="photos" multiple
+                       accept="image/jpeg,image/png"
+                       class="photo-input-hidden">
+                <label for="photo-input" class="photo-upload-label">
+                  <span class="upload-icon">📁</span>
+                  <span>Click to select photos</span>
+                  <span style="font-size:11px; color:#3a4155">
+                    JPG or PNG, max 2MB each
+                  </span>
+                </label>
+              </div>
+              <div id="photo-preview"
+                   style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px">
+              </div>
+            </div>
+
+            <button type="submit" class="btn-primary">
+              Upload Photos
+            </button>
+          </form>
+        </div>
+      {% endif %}
+    </div>
+    <!-- Contact Contractor -->
+    {% if user and not is_owner and user.role != 'contractor' %}
+    <div class="contact-form-card">
+      <h2 class="detail-title" style="font-size:16px; margin-bottom:16px">
+        💬 Contact This Contractor
+      </h2>
+
+        <form method="POST" action="/api/contact/{{ contractor['id'] }}">
+          <div class="field-group">
+            <label for="subject">SUBJECT</label>
+            <input type="text" id="subject" name="subject"
+                   placeholder="e.g. Request for quote on renovation"
+                   required>
+          </div>
+          <div class="field-group">
+            <label for="message">MESSAGE</label>
+            <textarea id="message" name="message" rows="3"
+                      placeholder="Describe your project…"
+                      required class="review-textarea"></textarea>
+          </div>
+          <button type="submit" class="btn-primary">
+            Send Message →
+          </button>
+        </form>
+      {% elif user and is_owner %}
+        <div class="contact-card" style="text-align:center; padding:24px">
+  <p style="color:#6b7590; font-style:italic">
+    This is your profile. You cannot contact yourself.
+  </p>
+  <a href="/contractor/dashboard" class="btn-outline"
+     style="display:inline-block; margin-top:12px; padding:10px 24px">
+    Go to My Dashboard →
+  </a>
+</div>
+      {% elif user and user.role == 'contractor' %}
+<div class="contact-card" style="text-align:center; padding:24px">
+  <p style="color:#6b7590; font-style:italic">
+    Contractors cannot contact other contractors.
+  </p>
+</div>
+
+{% else %}
+<div class="contact-card" style="text-align:center; padding:24px">
+  <p style="color:#6b7590; font-style:italic; margin-bottom:16px">
+    Sign in to contact {{ contractor['business_name'] }}.
+  </p>
+  <a href="/login" class="btn-outline"
+     style="display:inline-block; padding:10px 24px">
+    Login to Contact →
+  </a>
+</div>
+{% endif %}
+    </div>
+
+    <!-- Reviews Section -->
+    <div class="reviews-section">
+      <h2 class="detail-title" style="font-size:18px; margin-bottom:20px">
+        Client Reviews ({{ reviews|length }})
+      </h2>
+
+      <!-- Existing Reviews -->
+      {% if reviews %}
+        <div class="reviews-list">
+          {% for r in reviews %}
+          <div class="review-card">
+            <div class="review-header">
+              <div class="review-avatar">{{ r['full_name'][0] }}</div>
+              <div>
+                <div class="review-name">{{ r['full_name'] }}</div>
+                <div class="review-date">{{ r['created_at'][:10] }}</div>
+              </div>
+              <div class="review-stars">
+                {% for i in range(r['rating']) %}★{% endfor %}
+                {% for i in range(5 - r['rating']) %}☆{% endfor %}
+              </div>
+            </div>
+            <p class="review-text">{{ r['review_text'] }}</p>
+          </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="empty-state" style="padding:24px 0">
+          No reviews yet. Be the first to review!
+        </p>
+      {% endif %}
+
+      <!-- Write a Review — only shown when logged in -->
+      {% if user and not is_owner and user.role != 'contractor' %}
+        <div class="review-form-card">
+          <h3 class="review-form-title">Write a Review</h3>
+
+          <form method="POST"
+                action="/api/reviews/{{ contractor['id'] }}">
+
+            <!-- Rating — simple dropdown, always works -->
+            <div class="field-group">
+              <label for="rating">YOUR RATING</label>
+              <select id="rating"
+                      name="rating"
+                      required
+                      class="filter-select"
+                      style="width:100%; padding:12px 14px;">
+                <option value="" disabled selected>
+                  Select a rating…
+                </option>
+                <option value="5">★★★★★  Excellent (5/5)</option>
+                <option value="4">★★★★☆  Good (4/5)</option>
+                <option value="3">★★★☆☆  Average (3/5)</option>
+                <option value="2">★★☆☆☆  Poor (2/5)</option>
+                <option value="1">★☆☆☆☆  Very Poor (1/5)</option>
+              </select>
+            </div>
+
+            <!-- Review text -->
+            <div class="field-group">
+              <label for="review_text">YOUR REVIEW</label>
+              <textarea
+                id="review_text"
+                name="review_text"
+                rows="4"
+                placeholder="Share your experience with this contractor…"
+                required
+                class="review-textarea"
+              ></textarea>
+            </div>
+
+            <button type="submit" class="btn-primary">
+              Submit Review
+            </button>
+
+          </form>
+        </div>
+
+      {% elif user and is_owner %}
+  <div class="review-form" style="text-align:center">
+    <p style="color:#6b7590; font-style:italic">
+      You cannot review your own profile.
+    </p>
+  </div>
+
+{% elif user and user.role == 'contractor' %}
+  <div class="review-form" style="text-align:center">
+    <p style="color:#6b7590; font-style:italic">
+      Contractors cannot leave reviews for other contractors.
+    </p>
+  </div>
+
+{% else %}
+  <div class="review-form" style="text-align:center">
+    <p style="color:#6b7590; font-style:italic; margin-bottom:16px">
+      Sign in to leave a review.
+    </p>
+    <a href="/login" class="btn-outline"
+       style="display:inline-block; padding:10px 24px">
+      Login to Review →
+    </a>
+  </div>
+{% endif %}
+    </div>
+
+  </div>
+
+</body>
+</html>

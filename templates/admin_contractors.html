@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ page_title }}</title>
+  <link rel="stylesheet" href="/static/css/style.css?v=5">
+</head>
+<body>
+{% include "partials/_nav.html" %}
+
+<div class="dashboard-layout">
+  <aside class="sidebar">
+    <div class="sidebar-title">Admin Panel</div>
+    <nav class="sidebar-nav">
+      <a href="/admin"             class="sidebar-link">📊 Overview</a>
+      <a href="/admin/contractors" class="sidebar-link active">👷 Contractors</a>
+      <a href="/admin/users"       class="sidebar-link">👥 Users</a>
+      <a href="/admin/reviews"     class="sidebar-link">⭐ Reviews</a>
+      <a href="/admin/messages"    class="sidebar-link">💬 Messages</a>
+      <a href="/admin/complaints"  class="sidebar-link">⚑ Complaints</a>
+      <a href="/admin/analytics"   class="sidebar-link">📈 Analytics</a>
+    </nav>
+  </aside>
+
+  <main class="dashboard-main">
+
+    <h1 class="dash-title">Manage Contractors</h1>
+    <p class="dash-sub">
+      Verify profiles, licences, and GST registration
+    </p>
+
+    <!-- Verification stats -->
+    <div class="dash-stats" style="margin-bottom:24px">
+      <div class="dash-stat-card">
+        <div class="dash-stat-num">{{ contractors|length }}</div>
+        <div class="dash-stat-label">Total</div>
+      </div>
+      <div class="dash-stat-card" style="border-color:rgba(40,168,110,0.2)">
+        <div class="dash-stat-num" style="color:#28a86e">
+          {{ contractors|selectattr('is_verified','equalto',1)|list|length }}
+        </div>
+        <div class="dash-stat-label">Profile Verified</div>
+      </div>
+      <div class="dash-stat-card" style="border-color:rgba(74,144,217,0.2)">
+        <div class="dash-stat-num" style="color:#4a90d9">
+          {{ contractors|selectattr('is_license_verified','equalto',1)|list|length }}
+        </div>
+        <div class="dash-stat-label">Licence Verified</div>
+      </div>
+      <div class="dash-stat-card" style="border-color:rgba(196,155,58,0.2)">
+        <div class="dash-stat-num" style="color:#c49b3a">
+          {{ contractors|selectattr('is_gst_verified','equalto',1)|list|length }}
+        </div>
+        <div class="dash-stat-label">GST Verified</div>
+      </div>
+    </div>
+
+    <!-- Contractor cards -->
+    {% for c in contractors %}
+    <div style="background:#141a22; border:1px solid rgba(255,255,255,0.07);
+                border-radius:8px; padding:0; margin-bottom:14px;
+                overflow:hidden">
+
+      <!-- Card header -->
+      <div style="display:flex; align-items:center; gap:16px;
+                  padding:18px 20px; border-bottom:1px solid rgba(255,255,255,0.06);
+                  flex-wrap:wrap">
+
+        <!-- Avatar + name -->
+        <div style="width:44px; height:44px; border-radius:50%;
+                    background:linear-gradient(135deg,#7a5a15,#c49b3a);
+                    display:flex; align-items:center; justify-content:center;
+                    font-family:serif; font-size:20px; font-weight:700;
+                    color:#0a0c0f; flex-shrink:0">
+          {{ c['business_name'][0] }}
+        </div>
+
+        <div style="flex:1; min-width:160px">
+          <div style="font-family:serif; font-size:17px; color:#ece8e1; margin-bottom:4px">
+            <a href="/contractors/{{ c['id'] }}"
+               style="color:#c49b3a">
+              {{ c['business_name'] }}
+            </a>
+          </div>
+          <div style="font-size:12px; color:#5a6478; display:flex; gap:12px; flex-wrap:wrap">
+            <span>{{ c['owner_name'] or c['email'] or '—' }}</span>
+            <span>{{ c['location'] or '—' }}</span>
+            <span>{{ c['specialty'] }}</span>
+          </div>
+        </div>
+
+        <!-- Trust score -->
+        <div style="text-align:center; min-width:70px">
+          <div style="font-family:serif; font-size:28px; line-height:1;
+                      color:{% if (c['trust_score'] or 0) >= 80 %}#28a86e
+                      {% elif (c['trust_score'] or 0) >= 50 %}#c49b3a
+                      {% else %}#d95555{% endif %}">
+            {{ c['trust_score'] or 0 }}
+          </div>
+          <div style="font-family:monospace; font-size:9px; color:#5a6478;
+                      letter-spacing:1px; text-transform:uppercase; margin-top:2px">
+            Trust Score
+          </div>
+        </div>
+
+        <!-- Profile verify/unverify -->
+        <div>
+          {% if c['is_verified'] %}
+          <form method="POST" action="/admin/unverify/{{ c['id'] }}">
+            <button type="submit"
+                    style="background:rgba(217,85,85,0.08);color:#d95555;
+                           border:1px solid rgba(217,85,85,0.2);border-radius:5px;
+                           padding:7px 14px;font-size:12px;cursor:pointer">
+              Unverify Profile
+            </button>
+          </form>
+          {% else %}
+          <form method="POST" action="/admin/verify/{{ c['id'] }}">
+            <button type="submit"
+                    style="background:rgba(40,168,110,0.1);color:#28a86e;
+                           border:1px solid rgba(40,168,110,0.25);border-radius:5px;
+                           padding:7px 14px;font-size:12px;cursor:pointer">
+              ✓ Verify Profile
+            </button>
+          </form>
+          {% endif %}
+        </div>
+
+      </div>
+
+      <!-- Verification details grid -->
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr;
+                  gap:0; border-bottom:1px solid rgba(255,255,255,0.06)">
+
+        <!-- Licence verification -->
+        <div style="padding:16px 20px; border-right:1px solid rgba(255,255,255,0.06)">
+          <div style="font-family:monospace; font-size:9px; letter-spacing:1.5px;
+                      text-transform:uppercase;
+                      color:{% if c['is_license_verified'] %}#28a86e{% else %}#d97706{% endif %};
+                      margin-bottom:10px; display:flex; align-items:center; gap:6px">
+            {% if c['is_license_verified'] %}✓{% else %}⏳{% endif %}
+            Licence
+            {% if c['is_license_verified'] %}
+            <span style="color:#28a86e">VERIFIED</span>
+            {% else %}
+            <span style="color:#d97706">PENDING</span>
+            {% endif %}
+          </div>
+
+          <div style="font-size:12px; color:#5a6478; margin-bottom:4px">
+            <span style="color:#ece8e1; font-family:monospace; font-size:11px">
+              {{ c['license_number'] or 'Not provided' }}
+            </span>
+          </div>
+
+          {% if c['license_class'] %}
+          <div style="font-size:11px; color:#5a6478; margin-bottom:3px">
+            Class: <strong style="color:#c49b3a">{{ c['license_class'] }}</strong>
+          </div>
+          {% endif %}
+
+          {% if c['license_authority'] %}
+          <div style="font-size:11px; color:#5a6478; margin-bottom:3px">
+            Authority: {{ c['license_authority'] }}
+          </div>
+          {% endif %}
+
+          {% if c['license_expiry'] %}
+          <div style="font-size:11px; margin-bottom:10px;
+                      color:{% if c['license_expiry'] < '2025-12-31' %}#d95555{% else %}#5a6478{% endif %}">
+            Expires: {{ c['license_expiry'] }}
+            {% if c['license_expiry'] < '2025-12-31' %}
+            ⚠ Expiring soon
+            {% endif %}
+          </div>
+          {% endif %}
+
+          <!-- View licence document -->
+          {% if c['license_document'] %}
+          <div style="margin-bottom:10px">
+            <a href="/admin/licence/{{ c['license_document'] }}"
+               target="_blank"
+               style="font-family:monospace; font-size:10px; color:#4a90d9;
+                      letter-spacing:1px; text-transform:uppercase;
+                      display:inline-flex; align-items:center; gap:5px">
+              📄 View Licence Document →
+            </a>
+          </div>
+          {% else %}
+          <div style="font-size:11px; color:#d97706; margin-bottom:10px;
+                      font-style:italic">
+            ⚠ No document uploaded
+          </div>
+          {% endif %}
+
+          <!-- Verify / Revoke licence -->
+          {% if c['is_license_verified'] %}
+          <form method="POST" action="/admin/revoke-licence/{{ c['id'] }}">
+            <button type="submit"
+                    style="font-size:11px;padding:5px 12px;border-radius:4px;
+                           background:rgba(217,85,85,0.08);color:#d95555;
+                           border:1px solid rgba(217,85,85,0.2);cursor:pointer">
+              Revoke Licence ✕
+            </button>
+          </form>
+          {% else %}
+          <form method="POST" action="/admin/verify-licence/{{ c['id'] }}">
+            <button type="submit"
+                    style="font-size:11px;padding:5px 12px;border-radius:4px;
+                           background:rgba(40,168,110,0.1);color:#28a86e;
+                           border:1px solid rgba(40,168,110,0.25);cursor:pointer">
+              ✓ Verify Licence
+            </button>
+          </form>
+          {% endif %}
+        </div>
+
+        <!-- GST verification -->
+        <div style="padding:16px 20px; border-right:1px solid rgba(255,255,255,0.06)">
+          <div style="font-family:monospace; font-size:9px; letter-spacing:1.5px;
+                      text-transform:uppercase;
+                      color:{% if c['is_gst_verified'] %}#28a86e{% else %}#d97706{% endif %};
+                      margin-bottom:10px; display:flex; align-items:center; gap:6px">
+            {% if c['is_gst_verified'] %}✓{% else %}⏳{% endif %}
+            GST
+            {% if c['is_gst_verified'] %}
+            <span style="color:#28a86e">VERIFIED</span>
+            {% else %}
+            <span style="color:#d97706">PENDING</span>
+            {% endif %}
+          </div>
+
+          <div style="font-family:monospace; font-size:11px;
+                      color:#ece8e1; margin-bottom:8px">
+            {{ c['gst_number'] or 'Not provided' }}
+          </div>
+
+          {% if c['pan_number'] %}
+          <div style="font-size:11px; color:#5a6478; margin-bottom:10px">
+            PAN: <span style="font-family:monospace; color:#ece8e1">{{ c['pan_number'] }}</span>
+          </div>
+          {% endif %}
+
+          {% if c['gst_number'] %}
+          {% if c['is_gst_verified'] %}
+          <form method="POST" action="/admin/revoke-gst/{{ c['id'] }}">
+            <button type="submit"
+                    style="font-size:11px;padding:5px 12px;border-radius:4px;
+                           background:rgba(217,85,85,0.08);color:#d95555;
+                           border:1px solid rgba(217,85,85,0.2);cursor:pointer">
+              Revoke GST ✕
+            </button>
+          </form>
+          {% else %}
+          <form method="POST" action="/admin/verify-gst/{{ c['id'] }}">
+            <button type="submit"
+                    style="font-size:11px;padding:5px 12px;border-radius:4px;
+                           background:rgba(40,168,110,0.1);color:#28a86e;
+                           border:1px solid rgba(40,168,110,0.25);cursor:pointer">
+              ✓ Verify GST
+            </button>
+          </form>
+          {% endif %}
+          {% else %}
+          <span style="font-size:11px;color:#d97706;font-style:italic">No GST number provided</span>
+          {% endif %}
+        </div>
+
+        <!-- Profile stats -->
+        <div style="padding:16px 20px">
+          <div style="font-family:monospace; font-size:9px; letter-spacing:1.5px;
+                      text-transform:uppercase; color:#5a6478; margin-bottom:10px">
+            Profile Stats
+          </div>
+          <div style="display:flex; flex-direction:column; gap:6px">
+            {% for key, val in [
+              ('Rating',     c['avg_rating']|string + ' ★'),
+              ('Reviews',    c['review_count']|string),
+              ('Experience', (c['years_experience']|string) + ' years'),
+              ('Category',   c['category'] or '—'),
+              ('Employees',  (c['employee_count'] or 0)|string),
+            ] %}
+            <div style="display:flex; justify-content:space-between; font-size:11px">
+              <span style="color:#5a6478">{{ key }}</span>
+              <span style="color:#ece8e1; font-family:monospace">{{ val }}</span>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Bottom action bar -->
+      <div style="padding:12px 20px; display:flex; align-items:center;
+                  gap:10px; flex-wrap:wrap">
+        <a href="/contractors/{{ c['id'] }}"
+           style="font-family:monospace; font-size:10px; color:#c49b3a;
+                  letter-spacing:1px; text-transform:uppercase">
+          View Public Profile →
+        </a>
+        <span style="color:#2a3344">|</span>
+        <a href="/contractors/{{ c['id'] }}/projects"
+           style="font-family:monospace; font-size:10px; color:#5a6478;
+                  letter-spacing:1px; text-transform:uppercase">
+          View Projects →
+        </a>
+        <span style="color:#2a3344">|</span>
+        <span style="font-family:monospace; font-size:10px; color:#5a6478">
+          Registered: {{ c['created_at'][:10] }}
+        </span>
+        <div style="margin-left:auto; display:flex; gap:8px">
+          <form method="POST" action="/admin/check-badges/{{ c['id'] }}">
+            <button type="submit"
+                    style="font-size:11px;padding:5px 12px;border-radius:4px;
+                           background:rgba(196,155,58,0.1);color:#c49b3a;
+                           border:1px solid rgba(196,155,58,0.25);cursor:pointer">
+              ⚡ Re-check Badges
+            </button>
+          </form>
+        </div>
+      </div>
+
+    </div>
+    {% endfor %}
+
+    {% if not contractors %}
+    <div style="text-align:center; padding:64px 24px;
+                background:#141a22; border-radius:10px">
+      <div style="font-size:44px; margin-bottom:14px">👷</div>
+      <h2 style="font-family:serif; font-size:22px; margin-bottom:8px">
+        No Contractors Yet
+      </h2>
+      <p style="color:#5a6478; font-style:italic">
+        Contractors will appear here once they register.
+      </p>
+    </div>
+    {% endif %}
+
+  </main>
+</div>
+</body>
+</html>

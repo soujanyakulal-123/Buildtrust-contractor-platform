@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ page_title }}</title>
+  <link rel="stylesheet" href="/static/css/style.css?v=5">
+</head>
+<body>
+{% include "partials/_nav.html" %}
+
+<div style="max-width:800px; margin:0 auto; padding:36px 24px">
+
+  <!-- Header -->
+  <div style="margin-bottom:28px">
+    <a href="/contractor/dashboard"
+       style="font-size:13px; color:#5a6478;
+              display:inline-flex; align-items:center;
+              gap:5px; margin-bottom:14px">
+      ← Back to Dashboard
+    </a>
+    <h1 style="font-family:serif; font-size:30px; margin-bottom:4px">
+      Edit Your Profile
+    </h1>
+    <p style="color:#5a6478; font-style:italic">
+      Keep your profile up to date to attract more clients
+    </p>
+  </div>
+
+  <!-- Verification reset notice -->
+  <div style="background:rgba(217,119,6,0.08);
+              border:1px solid rgba(217,119,6,0.25);
+              border-radius:8px; padding:14px 18px;
+              margin-bottom:24px; display:flex;
+              align-items:flex-start; gap:10px">
+    <span style="font-size:18px; flex-shrink:0">⚠️</span>
+    <div>
+      <div style="font-size:13px; color:#d97706; font-weight:500;
+                  margin-bottom:3px">
+        Verification will be reset on save
+      </div>
+      <div style="font-size:12px; color:#5a6478">
+        If you update your licence number or GST number, admin
+        verification will be reset and you will need to be
+        re-verified by the admin team.
+      </div>
+    </div>
+  </div>
+
+  <!-- FIX: enctype added for file upload support -->
+  <form method="POST" action="/api/contractor/update-profile"
+        enctype="multipart/form-data">
+
+    <!-- ── BUSINESS INFORMATION ── -->
+    <div style="background:#141a22;
+                border:1px solid rgba(255,255,255,0.07);
+                border-radius:10px; padding:24px;
+                margin-bottom:16px">
+
+      <div style="font-family:monospace; font-size:10px;
+                  letter-spacing:2px; text-transform:uppercase;
+                  color:#c49b3a; margin-bottom:20px">
+        Business Information
+      </div>
+
+      <!-- Business name + specialty -->
+      <div style="display:grid; grid-template-columns:2fr 1fr;
+                  gap:14px; margin-bottom:14px">
+        <div>
+          <label style="font-family:monospace; font-size:10px;
+                        letter-spacing:1.5px; text-transform:uppercase;
+                        color:#5a6478; display:block; margin-bottom:7px">
+            Business Name *
+          </label>
+          <input type="text" name="business_name" required
+                 value="{{ profile['business_name'] }}"
+                 style="width:100%; background:#0a0c0f;
+                        border:1px solid rgba(255,255,255,0.07);
+                        border-radius:6px; padding:10px 14px;
+                        color:#ece8e1; font-size:14px; outline:none;
+                        transition:border-color 0.2s"
+                 onfocus="this.style.borderColor='#c49b3a'"
+                 onblur="this.style.borderColor='rgba(255,255,255,0.07)'">
+        </div>
+        <div>
+          <label style="font-family:monospace; font-size:10px;
+                        letter-spacing:1.5px; text-transform:uppercase;
+                        color:#5a6478; display:block; margin-bottom:7px">
+            Specialty *
+          </label>
+          <select name="specialty" required
+                  style="width:100%; background:#0a0c0f;
+                         border:1px solid rgba(255,255,255,0.07);
+                         border-radius:6px; padding:10px 14px;
+                         color:#ece8e1; font-size:14px; outline:none">
+            {% for s in ['Commercial','Residential','Industrial',
+                         'Infrastructure','Roofing','Electrical',
+                         'Plumbing','Renovation','Earthwork & Excavation',
+                         'Smart Building','Other'] %}
+            <option value="{{ s }}"
+              {% if profile['specialty'] == s %}selected{% endif %}>
+              {{ s }}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <!-- Owner name (NEW) -->
+      <div style="margin-bottom:14px">
+        <label style="font-family:monospace; font-size:10px;
+                      letter-spacing:1.5px; text-transform:uppercase;
+                      color:#5a6478; display:block; margin-bottom:7px">
+          Owner / Proprietor Name
+        </label>
+        <input type="text" name="owner_name"
+               value="{{ profile['owner_name'] or '' }}"
+               placeholder="e.g. Rajesh Kumar"
+               style="width:100%; background:#0a0c0f;
+                      border:1px solid rgba(255,255,255,0.07);
+                      border-radius:6px; padding:10px 14px;
+                      color:#ece8e1; font-size:14px; outline:none;
+                      transition:border-color 0.2s"
+               onfocus="this.style.borderColor='#c49b3a'"
+               onblur="this.style.borderColor='rgba(255,255,255,0.07)'">
+      </div>
+
+      <!-- Experience + Employees + Safety badge -->
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr;
+                  gap:14px; margin-bottom:14px">
+        <div>
+          <label style="font-family:monospace; font-size:10px;
+                        letter-spacing:1.5px; text-transform:uppercase;
+                        color:#5a6478; display:block; margin-bottom:7px">
+            Years of Experience *
+          </label>
+          <input type="number" name="years_experience" required
+                 value="{{ profile['years_experience'] }}"
+                 min="0" max="99"
+                 style="width:100%; background:#0a0c0f;
+                        border:1px solid rgba(255,255,255,0.07);
+                        border-radius:6px; padding:10px 14px;
+                        color:#ece8e1; font-size:14px; outline:none;
+                        transition:border-color 0.2s"
+                 onfocus="this.style.borderColor='#c49b3a'"
+                 onblur="this.style.borderColor='rgba(255,255,255,0.07)'">
+        </div>
+
+        <!-- Employees (NEW) -->
+        <div>
+          <label style="font-family:monospace; font-size:10px;
+                        letter-spacing:1.5px; text-transform:uppercase;
+                        color:#5a6478; display:block; margin-bottom:7px">
+            Number of Employees
+          </label>
+          <input type="number" name="employees"
+                 value="{{ profile['employees'] or 0 }}"
+                 min="0" max="99999"
+                 placeholder="e.g. 45"
+                 style="width:100%; background:#0a0c0f;
+                        border:1px solid rgba(255,255,255,0.07);
+                        border-radius:6px; padding:10px 14px;
+                        color:#ece8e1; font-size:14px; outline:none;
+                        transition:border-color 0.2s"
+                 onfocus="this.style.borderColor='#c49b3a'"
+                 onblur="this.style.borderColor='rgba(255,255,255,0.07)'">
+        </div>
+
+        <div>
+          <label style="font-family:monospace; font-size:10px;
+                        letter-spacing:1.5px; text-transform:uppercase;
+                        color:#5a6478; display:block; margin-bottom:7px">
+            Safety Badge Level
+          </label>
+          <select name="safety_badge_level"
+                  style="width:100%; background:#0a0c0f;
+                         border:1px solid rgba(255,255,255,0.07);
+                         border-radius:6px; padding:10px 14px;
+                         color:#ece8e1; font-size:14px; outline:none">
+            {% for lvl in range(6) %}
+            <option value="{{ lvl }}"
+              {% if (profile['safety_badge_level'] or 0) == lvl %}selected{% endif %}>
+              Level {{ lvl }}{% if lvl == 0 %} — None{% elif lvl == 5 %} — Master{% endif %}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <!-- Bio -->
+      <div>
+        <label style="font-family:monospace; font-size:10px;
+                      letter-spacing:1.5px; text-transform:uppercase;
+                      color:#5a6478; display:block; margin-bottom:7px">
+          Bio / Description
+        </label>
+        <textarea name="bio" rows="4"
+                  placeholder="Describe your business, expertise and services…"
+                  style="width:100%; background:#0a0c0f;
+                         border:1px solid rgba(255,255,255,0.07);
+                         border-radius:6px; padding:10px 14px;
+                         color:#ece8e1; font-size:14px; outline:none;
+                         resize:vertical; line-height:1.65;
+                         transition:border-color 0.2s"
+                  onfocus="this.style.borderColor='#c49b3a'"
+                  onblur="this.style.borderColor='rgba(255,255,255,0.07)'">{{ profile['bio'] or '' }}</textarea>
+      </div>
+
+    </div>
+
+    <!-- ── CONTACT INFORMATION ── -->
+    <div style="background:#141a22;
+                border:1px solid rgba(255,255,255,0.07);
+                border-radius:10px; padding:24px;
+                margin-bottom:16px">
+
+      <div style="font-family:monospace; font-size:10px;
+                  letter-spacing:2px; text-transform:uppercase;
+                  color:#c49b3a; margin-bottom:20px">
+        Contact Information
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr;
+                  gap:14px; margin-bottom:14px">
+        <div>
+          <label style="font-family:monospace; font-size:10px;
+                        letter-spacing:1.5px; text-transform:uppercase;
+                        color:#5a6478; display:block; margin-bottom:7px">
+            Phone Number
+          </label>
+          <input type="tel" name="phone"
+                 value="{{ profile['phone'] or '' }}"
+                 placeholder="+91 9876543210"
+                 style="width:100%; background:#0a0c0f;
+                        border:1px solid rgba(255,255,255,0.07);
+                        border-radius:6px; padding:10px 14px;
+                        color:#ece8e1; font-size:14px; outline:none;
+                        transition:border-color 0.2s"
+                 onfocus="this.style.borderColor='#c49b3a'"
+                 onblur="this.style.borderColor='rgba(255,255,255,0.07)'">
+        </div>
+        <div>
+          <label style="font-family:monospace; font-size:10px;
+                        letter-spacing:1.5px; text-transform:uppercase;
+                        color:#5a6478; display:block; margin-bottom:7px">
+            Website
+          </label>
+          <input type="text" name="website"
+                 value="{{ profile['website'] or '' }}"
+                 placeholder="www.yourcompany.com"
+                 style="width:100%; background:#0a0c0f;
+                        border:1px solid rgba(255,255,255,0.07);
+                        border-radius:6px; padding:10px 14px;
+                        color:#ece8e1; font-size:14px; outline:none;
+                        transition:border-color 0.2s"
+                 onfocus="this.style.borderColor='#c49b3a'"
+                 onblur="this.style.borderColor='rgba(255,255,255,0.07)'">
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr;
+                  gap:14px">
+        <div>
+          <label style="font-family:monospace; font-size:10px;
+                        letter-spacing:1.5px; text-transform:uppercase;
+                        color:#5a6478; display:block; margin-bottom:7px">
+            City
+          </label>
+          <input type="text" name="city"
+                 value="{{ profile['city'] or '' }}"
+                 placeholder="e.g. Bengaluru"
+                 style="width:100%; background:#0a0c0f;
+                        border:1px solid rgba(255,255,255,0.07);
+                        border-radius:6px; padding:10px 14px;
+                        color:#ece8e1; font-size:14px; outline:none;
+                        transition:border-color 0.2s"
+                 onfocus="this.style.borderColor='#c49b3a'"
+                 onblur="this.style.borderColor='rgba(255,255,255,0.07)'">
+        </div>
+        <div>
+          <label style="font-family:monospace; font-size:10px;
+                        letter-spacing:1.5px; text-transform:uppercase;
+                        color:#5a6478; display:block; margin-bottom:7px">
+            State
+          </label>
+          <select name="state"
+                  style="width:100%; background:#0a0c0f;
+                         border:1px solid rgba(255,255,255,0.07);
+                         border-radius:6px; padding:10px 14px;
+                         color:#ece8e1; font-size:14px; outline:none">
+            <option value="">Select state…</option>
+            {% for st in ['Andhra Pradesh','Arunachal Pradesh','Assam',
+                          'Bihar','Chhattisgarh','Delhi','Goa','Gujarat',
+                          'Haryana','Himachal Pradesh','Jharkhand',
+                          'Karnataka','Kerala','Madhya Pradesh',
+                          'Maharashtra','Manipur','Meghalaya','Mizoram',
+                          'Nagaland','Odisha','Punjab','Rajasthan',
+                          'Sikkim','Tamil Nadu','Telangana','Tripura',
+                          'Uttar Pradesh','Uttarakhand','West Bengal'] %}
+            <option value="{{ st }}"
+              {% if profile['state'] == st %}selected{% endif %}>
+              {{ st }}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label style="font-family:monospace; font-size:10px;
+                        letter-spacing:1.5px; text-transform:uppercase;
+                        color:#5a6478; display:block; margin-bottom:7px">
+            Full Location
+          </label>
+          <input type="text" name="location"
+                 value="{{ profile['location'] or '' }}"
+                 placeholder="e.g. Bengaluru, Karnataka"
+                 style="width:100%; background:#0a0c0f;
+                        border:1px solid rgba(255,255,255,0.07);
+                        border-radius:6px; padding:10px 14px;
+                        color:#ece8e1; font-size:14px; outline:none;
+                        transition:border-color 0.2s"
+                 onfocus="this.style.borderColor='#c49b3a'"
+                 onblur="this.style.borderColor='rgba(255,255,255,0.07)'">
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ── LICENCE & COMPLIANCE ── -->
+    <div style="background:#141a22;
+                border:1px solid rgba(255,255,255,0.07);
+                border-radius:10px; padding:24px;
+                margin-bottom:16px">
+
+      <div style="font-family:monospace; font-size:10px;
+                  letter-spacing:2px; text-transform:uppercase;
+                  color:#c49b3a; margin-bottom:20px">
+        Licence & Compliance
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr;
+                  gap:14px; margin-bottom:14px">
+        <div>
+          <label style="font-family:monospace; font-size:10px;
+                        letter-spacing:1.5px; text-transform:uppercase;
+                        color:#5a6478; display:block; margin-bottom:7px">
+            Licence Number
+          </label>
+          <input type="text" name="license_number"
+                 value="{{ profile['license_number'] or '' }}"
+                 placeholder="e.g. KA-PWD-AA-2017-000987"
+                 style="width:100%; background:#0a0c0f;
+                        border:1px solid rgba(255,255,255,0.07);
+                        border-radius:6px; padding:10px 14px;
+                        color:#ece8e1; font-size:14px; outline:none;
+                        transition:border-color 0.2s"
+                 onfocus="this.style.borderColor='#c49b3a'"
+                 onblur="this.style.borderColor='rgba(255,255,255,0.07)'">
+        </div>
+        <div>
+          <label style="font-family:monospace; font-size:10px;
+                        letter-spacing:1.5px; text-transform:uppercase;
+                        color:#5a6478; display:block; margin-bottom:7px">
+            Licence Class
+          </label>
+          <select name="license_class"
+                  style="width:100%; background:#0a0c0f;
+                         border:1px solid rgba(255,255,255,0.07);
+                         border-radius:6px; padding:10px 14px;
+                         color:#ece8e1; font-size:14px; outline:none">
+            <option value="">Select class…</option>
+            {% for cls in ['Class AA','Class A','Class B',
+                           'Class C','Class D','Class I'] %}
+            <option value="{{ cls }}"
+              {% if profile['license_class'] == cls %}selected{% endif %}>
+              {{ cls }}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr;
+                  gap:14px; margin-bottom:14px">
+        <div>
+          <label style="font-family:monospace; font-size:10px;
+                        letter-spacing:1.5px; text-transform:uppercase;
+                        color:#5a6478; display:block; margin-bottom:7px">
+            Issuing Authority
+          </label>
+          <select name="license_authority"
+                  style="width:100%; background:#0a0c0f;
+                         border:1px solid rgba(255,255,255,0.07);
+                         border-radius:6px; padding:10px 14px;
+                         color:#ece8e1; font-size:14px; outline:none">
+            <option value="">Select authority…</option>
+            {% for auth in ['Karnataka PWD','Maharashtra PWD',
+                            'Tamil Nadu PWD','Kerala PWD',
+                            'Telangana PWD','Andhra Pradesh PWD',
+                            'Gujarat Roads and Buildings',
+                            'CPWD Delhi','Rajasthan PWD',
+                            'UP PWD','Other'] %}
+            <option value="{{ auth }}"
+              {% if profile['license_authority'] == auth %}selected{% endif %}>
+              {{ auth }}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label style="font-family:monospace; font-size:10px;
+                        letter-spacing:1.5px; text-transform:uppercase;
+                        color:#5a6478; display:block; margin-bottom:7px">
+            Licence Expiry Date
+          </label>
+          <input type="date" name="license_expiry"
+                 value="{{ profile['license_expiry'] or '' }}"
+                 style="width:100%; background:#0a0c0f;
+                        border:1px solid rgba(255,255,255,0.07);
+                        border-radius:6px; padding:10px 14px;
+                        color:#ece8e1; font-size:14px; outline:none;
+                        transition:border-color 0.2s"
+                 onfocus="this.style.borderColor='#c49b3a'"
+                 onblur="this.style.borderColor='rgba(255,255,255,0.07)'">
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr;
+                  gap:14px; margin-bottom:20px">
+        <div>
+          <label style="font-family:monospace; font-size:10px;
+                        letter-spacing:1.5px; text-transform:uppercase;
+                        color:#5a6478; display:block; margin-bottom:7px">
+            GST Number
+          </label>
+          <input type="text" name="gst_number"
+                 value="{{ profile['gst_number'] or '' }}"
+                 placeholder="e.g. 29ABCDE1234F1Z5"
+                 style="width:100%; background:#0a0c0f;
+                        border:1px solid rgba(255,255,255,0.07);
+                        border-radius:6px; padding:10px 14px;
+                        color:#ece8e1; font-size:14px; outline:none;
+                        transition:border-color 0.2s"
+                 onfocus="this.style.borderColor='#c49b3a'"
+                 onblur="this.style.borderColor='rgba(255,255,255,0.07)'">
+        </div>
+        <div>
+          <label style="font-family:monospace; font-size:10px;
+                        letter-spacing:1.5px; text-transform:uppercase;
+                        color:#5a6478; display:block; margin-bottom:7px">
+            PAN Number
+          </label>
+          <input type="text" name="pan_number"
+                 value="{{ profile['pan_number'] or '' }}"
+                 placeholder="e.g. ABCDE1234F"
+                 style="width:100%; background:#0a0c0f;
+                        border:1px solid rgba(255,255,255,0.07);
+                        border-radius:6px; padding:10px 14px;
+                        color:#ece8e1; font-size:14px; outline:none;
+                        transition:border-color 0.2s"
+                 onfocus="this.style.borderColor='#c49b3a'"
+                 onblur="this.style.borderColor='rgba(255,255,255,0.07)'">
+        </div>
+      </div>
+
+      <!-- ── LICENCE DOCUMENT UPLOAD (NEW) ── -->
+      <div>
+        <label style="font-family:monospace; font-size:10px;
+                      letter-spacing:1.5px; text-transform:uppercase;
+                      color:#5a6478; display:block; margin-bottom:7px">
+          Upload Licence Document
+          <span style="color:#3a4155; font-size:10px;
+                       text-transform:none; letter-spacing:0;
+                       margin-left:6px">
+            PDF or image — visible to admin only
+          </span>
+        </label>
+
+        <!-- Show existing document if one is already uploaded -->
+        {% if profile['license_document'] %}
+        <div style="background:rgba(40,168,110,0.08);
+                    border:1px solid rgba(40,168,110,0.2);
+                    border-radius:6px; padding:10px 14px;
+                    margin-bottom:10px; display:flex;
+                    align-items:center; gap:10px">
+          <span style="font-size:16px">📄</span>
+          <div style="flex:1">
+            <div style="font-size:12px; color:#28a86e; margin-bottom:2px">
+              Current document on file
+            </div>
+            <div style="font-family:monospace; font-size:11px; color:#5a6478">
+              {{ profile['license_document'] }}
+            </div>
+          </div>
+          <a href="/admin/licence/{{ profile['license_document'] }}"
+             target="_blank"
+             style="font-family:monospace; font-size:10px; color:#c49b3a;
+                    border:1px solid rgba(196,155,58,0.3); border-radius:4px;
+                    padding:4px 10px; white-space:nowrap">
+            View →
+          </a>
+        </div>
+        {% endif %}
+
+        <!-- Upload area -->
+        <div id="lic-upload-area"
+             onclick="document.getElementById('lic-file').click()"
+             style="border:2px dashed rgba(255,255,255,0.08);
+                    border-radius:8px; padding:28px 20px;
+                    text-align:center; cursor:pointer;
+                    transition:all 0.2s; background:rgba(0,0,0,0.15)"
+             onmouseover="this.style.borderColor='rgba(196,155,58,0.4)';
+                          this.style.background='rgba(196,155,58,0.04)'"
+             onmouseout="this.style.borderColor='rgba(255,255,255,0.08)';
+                         this.style.background='rgba(0,0,0,0.15)'">
+
+          <input type="file" id="lic-file" name="license_document"
+                 accept=".pdf,.jpg,.jpeg,.png"
+                 style="display:none"
+                 onchange="handleLicFileChange(this)">
+
+          <div id="lic-upload-icon"
+               style="font-size:28px; margin-bottom:8px">📄</div>
+          <div id="lic-upload-label"
+               style="font-size:13px; color:#5a6478; margin-bottom:4px">
+            {% if profile['license_document'] %}
+              Click to replace licence document
+            {% else %}
+              Click to upload licence document
+            {% endif %}
+          </div>
+          <div style="font-size:11px; color:#3a4155">
+            PDF, JPG or PNG — max 5MB
+          </div>
+        </div>
+
+        <!-- File preview (shown after selection) -->
+        <div id="lic-preview"
+             style="display:none; margin-top:10px;
+                    background:rgba(196,155,58,0.06);
+                    border:1px solid rgba(196,155,58,0.2);
+                    border-radius:6px; padding:10px 14px;
+                    align-items:center; gap:10px">
+          <span style="font-size:20px" id="lic-preview-icon">📄</span>
+          <div style="flex:1">
+            <div style="font-size:12px; color:#c49b3a; margin-bottom:2px"
+                 id="lic-preview-name">filename.pdf</div>
+            <div style="font-size:11px; color:#5a6478"
+                 id="lic-preview-size">0 KB</div>
+          </div>
+          <button type="button" onclick="clearLicFile()"
+                  style="background:none; border:none; color:#d95555;
+                         cursor:pointer; font-size:18px; line-height:1;
+                         padding:0">×</button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── BUDGET RANGE ── -->
+    <div style="background:#141a22;
+                border:1px solid rgba(255,255,255,0.07);
+                border-radius:10px; padding:24px;
+                margin-bottom:24px">
+
+      <div style="font-family:monospace; font-size:10px;
+                  letter-spacing:2px; text-transform:uppercase;
+                  color:#c49b3a; margin-bottom:8px">
+        Project Budget Range
+      </div>
+      <p style="font-size:13px; color:#5a6478; margin-bottom:18px">
+        Set the minimum and maximum project budget you accept
+        (in ₹ Lakhs). Clients use this to filter contractors.
+      </p>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr;
+                  gap:14px; margin-bottom:14px">
+        <div>
+          <label style="font-family:monospace; font-size:10px;
+                        letter-spacing:1.5px; text-transform:uppercase;
+                        color:#5a6478; display:block; margin-bottom:7px">
+            Minimum (₹ Lakhs)
+          </label>
+          <input type="number" name="min_budget_lakhs"
+                 id="min-budget"
+                 value="{{ (profile['min_project_budget_cents'] / 10000000)|round(1) if profile['min_project_budget_cents'] else 0 }}"
+                 min="0" step="1" placeholder="e.g. 10"
+                 style="width:100%; background:#0a0c0f;
+                        border:1px solid rgba(255,255,255,0.07);
+                        border-radius:6px; padding:10px 14px;
+                        color:#ece8e1; font-size:14px; outline:none;
+                        transition:border-color 0.2s"
+                 onfocus="this.style.borderColor='#c49b3a'"
+                 onblur="this.style.borderColor='rgba(255,255,255,0.07)'"
+                 oninput="updateBudgetPreview()">
+        </div>
+        <div>
+          <label style="font-family:monospace; font-size:10px;
+                        letter-spacing:1.5px; text-transform:uppercase;
+                        color:#5a6478; display:block; margin-bottom:7px">
+            Maximum (₹ Lakhs)
+          </label>
+          <input type="number" name="max_budget_lakhs"
+                 id="max-budget"
+                 value="{{ (profile['max_project_budget_cents'] / 10000000)|round(1) if profile['max_project_budget_cents'] else 0 }}"
+                 min="0" step="1" placeholder="e.g. 500"
+                 style="width:100%; background:#0a0c0f;
+                        border:1px solid rgba(255,255,255,0.07);
+                        border-radius:6px; padding:10px 14px;
+                        color:#ece8e1; font-size:14px; outline:none;
+                        transition:border-color 0.2s"
+                 onfocus="this.style.borderColor='#c49b3a'"
+                 onblur="this.style.borderColor='rgba(255,255,255,0.07)'"
+                 oninput="updateBudgetPreview()">
+        </div>
+      </div>
+
+      <!-- Budget preview bar -->
+      <div style="background:rgba(0,0,0,0.2); border-radius:6px;
+                  padding:14px; border:1px solid rgba(255,255,255,0.05)">
+        <div style="display:flex; align-items:center; gap:12px">
+          <span id="min-preview"
+                style="font-family:monospace; font-size:12px;
+                       color:#c49b3a; min-width:80px">₹0 L</span>
+          <div style="flex:1; height:6px;
+                      background:rgba(255,255,255,0.06);
+                      border-radius:3px; overflow:hidden">
+            <div style="height:100%; border-radius:3px;
+                        background:linear-gradient(to right,#c49b3a,#e8bf6a);
+                        width:100%"></div>
+          </div>
+          <span id="max-preview"
+                style="font-family:monospace; font-size:12px;
+                       color:#c49b3a; min-width:80px; text-align:right">
+            ₹∞ L
+          </span>
+        </div>
+        <div style="font-size:11px; color:#5a6478; margin-top:8px">
+          Clients searching within this range will find your profile
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Submit buttons -->
+    <div style="display:flex; gap:12px; align-items:center">
+      <button type="submit"
+              style="background:#c49b3a; color:#0a0c0f; border:none;
+                     border-radius:6px; padding:13px 32px;
+                     font-size:15px; font-weight:600;
+                     cursor:pointer; transition:background 0.2s"
+              onmouseover="this.style.background='#e8bf6a'"
+              onmouseout="this.style.background='#c49b3a'">
+        Save Changes →
+      </button>
+      <a href="/contractor/dashboard"
+         style="color:#5a6478; font-size:13px; padding:13px 20px;
+                border:1px solid rgba(255,255,255,0.07);
+                border-radius:6px; transition:all 0.2s"
+         onmouseover="this.style.color='#d95555';this.style.borderColor='rgba(217,85,85,0.3)'"
+         onmouseout="this.style.color='#5a6478';this.style.borderColor='rgba(255,255,255,0.07)'">
+        Cancel
+      </a>
+      <span style="font-size:12px; color:#5a6478; font-style:italic; margin-left:8px">
+        ⚠ Verification resets after save
+      </span>
+    </div>
+
+  </form>
+</div>
+
+<script>
+  // ── Budget preview ──────────────────────────────────
+  function updateBudgetPreview() {
+    var min = parseFloat(document.getElementById('min-budget').value) || 0;
+    var max = parseFloat(document.getElementById('max-budget').value) || 0;
+    document.getElementById('min-preview').textContent =
+      min > 0 ? '₹' + min + ' L' : '₹0 L';
+    document.getElementById('max-preview').textContent =
+      max > 0 ? '₹' + max + ' L' : '₹∞ L';
+  }
+  updateBudgetPreview();
+
+  // ── Licence file handling ───────────────────────────
+  function handleLicFileChange(input) {
+    var preview   = document.getElementById('lic-preview');
+    var nameEl    = document.getElementById('lic-preview-name');
+    var sizeEl    = document.getElementById('lic-preview-size');
+    var iconEl    = document.getElementById('lic-preview-icon');
+    var labelEl   = document.getElementById('lic-upload-label');
+
+    if (input.files && input.files[0]) {
+      var file = input.files[0];
+      var isPdf = file.type === 'application/pdf';
+
+      nameEl.textContent  = file.name;
+      sizeEl.textContent  = (file.size / 1024).toFixed(1) + ' KB';
+      iconEl.textContent  = isPdf ? '📋' : '🖼️';
+      labelEl.textContent = '✓ File selected — click to change';
+      preview.style.display = 'flex';
+
+      // Image thumbnail preview
+      if (!isPdf) {
+        var reader = new FileReader();
+        reader.onload = function(e) {
+          iconEl.innerHTML =
+            '<img src="' + e.target.result + '" ' +
+            'style="width:40px;height:40px;object-fit:cover;' +
+            'border-radius:4px;border:1px solid rgba(255,255,255,0.1)">';
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+  }
+
+  function clearLicFile() {
+    document.getElementById('lic-file').value = '';
+    document.getElementById('lic-preview').style.display = 'none';
+    document.getElementById('lic-upload-label').textContent =
+      'Click to upload licence document';
+    document.getElementById('lic-preview-icon').textContent = '📄';
+  }
+</script>
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>

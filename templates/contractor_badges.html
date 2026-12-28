@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ page_title }}</title>
+  <link rel="stylesheet" href="/static/css/style.css?v=5">
+</head>
+<body>
+  {% include "partials/_nav.html" %}
+
+  <div class="page-container" style="padding-top:40px">
+
+    <a href="/contractors/{{ contractor['id'] }}"
+       style="display:inline-flex; align-items:center; gap:6px;
+              font-size:13px; color:#6b7590; margin-bottom:24px">
+      ← Back to Profile
+    </a>
+
+    <div style="display:flex; align-items:center; gap:16px; margin-bottom:36px">
+      <div style="width:56px; height:56px; border-radius:50%;
+                  background:linear-gradient(135deg,#8c6520,#c8973a);
+                  display:flex; align-items:center; justify-content:center;
+                  font-size:24px; font-weight:bold; color:#0b0e15">
+        {{ contractor['business_name'][0] }}
+      </div>
+      <div>
+        <h1 style="font-family:serif; font-size:28px; margin-bottom:4px">
+          {{ contractor['business_name'] }}
+        </h1>
+        <p style="color:#6b7590; font-style:italic">
+          {{ badges|length }} milestone badge{{ 's' if badges|length != 1 else '' }} earned
+        </p>
+      </div>
+    </div>
+
+    {% if badges %}
+      <div style="display:grid;
+                  grid-template-columns:repeat(auto-fill, minmax(260px, 1fr));
+                  gap:16px">
+        {% for badge in badges %}
+        <div style="background:#171d2e; border:1px solid rgba(255,255,255,0.08);
+                    border-radius:8px; padding:22px; position:relative;
+                    overflow:hidden">
+          <div style="position:absolute; top:0; left:0; right:0; height:2px;
+                      background:#c8973a"></div>
+
+          <div style="font-size:28px; margin-bottom:12px">
+            {{ badge['badge_icon'] }}
+          </div>
+
+          <h3 style="font-family:serif; font-size:17px; color:#e8e4dc;
+                     margin-bottom:6px">
+            {{ badge['badge_name'] }}
+          </h3>
+
+          <p style="font-size:12px; color:#6b7590; line-height:1.6;
+                    margin-bottom:14px">
+            {{ badge['badge_desc'] }}
+          </p>
+
+          <div style="font-family:monospace; font-size:9px; color:#3dba7e;
+                      letter-spacing:1px; text-transform:uppercase;
+                      display:flex; align-items:center; gap:6px">
+            <span style="width:6px; height:6px; border-radius:50%;
+                         background:#3dba7e; display:inline-block"></span>
+            Awarded {{ badge['awarded_at'][:10] }}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+    {% else %}
+      <div style="text-align:center; padding:64px 24px; color:#6b7590">
+        <div style="font-size:48px; margin-bottom:16px">🏅</div>
+        <h2 style="font-family:serif; font-size:22px; color:#e8e4dc;
+                   margin-bottom:8px">
+          No Badges Yet
+        </h2>
+        <p style="font-style:italic">
+          This contractor hasn't earned any milestone badges yet.
+        </p>
+      </div>
+    {% endif %}
+
+  </div>
+</body>
+</html>

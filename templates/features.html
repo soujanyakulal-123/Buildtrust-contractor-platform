@@ -1,0 +1,2142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BuildTrust — Premium Features</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=IBM+Plex+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+
+/* ══════════════════════════════════════════════
+   TOKENS
+══════════════════════════════════════════════ */
+:root {
+  --bg:       #07090c;
+  --s1:       #0c1018;
+  --s2:       #111820;
+  --s3:       #162030;
+  --border:   rgba(255,255,255,0.07);
+  --border2:  rgba(255,255,255,0.13);
+
+  /* accent palette */
+  --gold:     #c9a84c;
+  --gold2:    #e8c96a;
+  --gold-dim: rgba(201,168,76,0.15);
+  --teal:     #1fd6c0;
+  --teal-dim: rgba(31,214,192,0.12);
+  --cobalt:   #4c8ef5;
+  --cobalt-dim: rgba(76,142,245,0.12);
+  --amber:    #f59e0b;
+  --green:    #22c55e;
+  --red:      #ef4444;
+  --violet:   #8b5cf6;
+
+  --chalk:    #eceae6;
+  --muted:    #64748b;
+  --dim:      #2a3444;
+
+  --serif:    'DM Serif Display', Georgia, serif;
+  --mono:     'IBM Plex Mono', 'Courier New', monospace;
+  --sans:     'DM Sans', Helvetica, sans-serif;
+}
+
+/* ══════════════════════════════════════════════
+   BASE
+══════════════════════════════════════════════ */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; font-size: 15px; }
+
+body {
+  background: var(--bg);
+  color: var(--chalk);
+  font-family: var(--sans);
+  line-height: 1.65;
+  overflow-x: hidden;
+}
+
+/* Blueprint grid overlay */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(76,142,245,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(76,142,245,0.04) 1px, transparent 1px);
+  background-size: 60px 60px;
+}
+
+/* Radial glow spots */
+body::after {
+  content: '';
+  position: fixed; inset: 0; z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 600px 400px at 10% 20%, rgba(201,168,76,0.04) 0%, transparent 70%),
+    radial-gradient(ellipse 500px 350px at 90% 70%, rgba(31,214,192,0.04) 0%, transparent 70%),
+    radial-gradient(ellipse 400px 300px at 50% 50%, rgba(76,142,245,0.03) 0%, transparent 70%);
+}
+
+/* ══════════════════════════════════════════════
+   NAV
+══════════════════════════════════════════════ */
+nav {
+  position: sticky; top: 0; z-index: 200;
+  background: rgba(7,9,12,0.85);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 48px;
+  height: 56px;
+  display: flex; align-items: center;
+  justify-content: space-between;
+}
+
+.nav-logo {
+  font-family: var(--serif);
+  font-size: 20px; color: var(--chalk);
+  display: flex; align-items: center; gap: 10px;
+  text-decoration: none;
+}
+
+.nav-hex {
+  width: 26px; height: 26px;
+  background: var(--gold);
+  clip-path: polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; color: #0a0a0a; font-weight: 700;
+}
+
+.nav-tabs {
+  display: flex; gap: 4px;
+}
+
+.nav-tab {
+  padding: 6px 16px;
+  font-family: var(--mono);
+  font-size: 11px; letter-spacing: 0.5px;
+  color: var(--muted);
+  border-radius: 4px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.2s;
+  background: none;
+}
+
+.nav-tab:hover { color: var(--chalk); background: var(--s2); }
+.nav-tab.active { color: var(--gold); border-color: rgba(201,168,76,0.3); background: var(--gold-dim); }
+
+/* ══════════════════════════════════════════════
+   HERO
+══════════════════════════════════════════════ */
+.hero {
+  position: relative; z-index: 1;
+  padding: 80px 48px 64px;
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+}
+
+.hero-eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--mono);
+  font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--teal);
+  background: var(--teal-dim);
+  border: 1px solid rgba(31,214,192,0.2);
+  padding: 5px 14px; border-radius: 20px;
+  margin-bottom: 24px;
+}
+
+.hero-eyebrow::before {
+  content: '';
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--teal);
+  animation: blink 2s ease-in-out infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.3; }
+}
+
+.hero h1 {
+  font-family: var(--serif);
+  font-size: clamp(36px, 5vw, 64px);
+  line-height: 1.05; letter-spacing: -1px;
+  margin-bottom: 16px;
+}
+
+.hero h1 em { color: var(--gold); font-style: italic; }
+
+.hero-desc {
+  font-size: 16px; color: var(--muted);
+  max-width: 560px; margin: 0 auto 32px;
+  line-height: 1.7;
+}
+
+.feature-pills {
+  display: flex; justify-content: center;
+  gap: 10px; flex-wrap: wrap;
+}
+
+.pill {
+  font-family: var(--mono);
+  font-size: 10px; letter-spacing: 1px; text-transform: uppercase;
+  padding: 6px 14px; border-radius: 3px;
+  border: 1px solid;
+}
+
+.pill-gold   { color: var(--gold);   border-color: rgba(201,168,76,0.3);  background: var(--gold-dim); }
+.pill-teal   { color: var(--teal);   border-color: rgba(31,214,192,0.3);  background: var(--teal-dim); }
+.pill-cobalt { color: var(--cobalt); border-color: rgba(76,142,245,0.3);  background: var(--cobalt-dim); }
+
+/* ══════════════════════════════════════════════
+   SECTIONS
+══════════════════════════════════════════════ */
+.section {
+  position: relative; z-index: 1;
+  padding: 80px 48px;
+  border-bottom: 1px solid var(--border);
+}
+
+.section:nth-child(odd) { background: rgba(12,16,24,0.6); }
+
+.section-tag {
+  font-family: var(--mono);
+  font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 12px;
+  display: flex; align-items: center; gap: 10px;
+}
+
+.section-tag::before {
+  content: '';
+  width: 24px; height: 1px;
+  background: currentColor;
+}
+
+.section-title {
+  font-family: var(--serif);
+  font-size: clamp(28px, 3.5vw, 44px);
+  line-height: 1.1; letter-spacing: -0.5px;
+  margin-bottom: 12px;
+}
+
+.section-sub {
+  font-size: 15px; color: var(--muted);
+  max-width: 540px; margin-bottom: 48px;
+  line-height: 1.7;
+}
+
+/* ══════════════════════════════════════════════
+   FEATURE 1 — MILESTONE BADGES
+══════════════════════════════════════════════ */
+#badges .section-tag { color: var(--gold); }
+#badges .section-title em { color: var(--gold); font-style: italic; }
+
+.badge-showcase {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+  margin-bottom: 48px;
+}
+
+.badge-card {
+  background: var(--s2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 24px;
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.25s, border-color 0.25s;
+}
+
+.badge-card::before {
+  content: '';
+  position: absolute; inset: 0;
+  opacity: 0;
+  transition: opacity 0.3s;
+  border-radius: 8px;
+}
+
+.badge-card:hover { transform: translateY(-3px); }
+.badge-card:hover::before { opacity: 1; }
+
+/* Gold badge */
+.badge-card.bc-gold { border-top-color: var(--gold); }
+.badge-card.bc-gold::before { background: radial-gradient(ellipse at top, rgba(201,168,76,0.08) 0%, transparent 70%); }
+.badge-card.bc-gold:hover { border-color: rgba(201,168,76,0.4); }
+
+/* Teal badge */
+.badge-card.bc-teal { border-top-color: var(--teal); }
+.badge-card.bc-teal::before { background: radial-gradient(ellipse at top, rgba(31,214,192,0.08) 0%, transparent 70%); }
+.badge-card.bc-teal:hover { border-color: rgba(31,214,192,0.4); }
+
+/* Cobalt badge */
+.badge-card.bc-cobalt { border-top-color: var(--cobalt); }
+.badge-card.bc-cobalt::before { background: radial-gradient(ellipse at top, rgba(76,142,245,0.08) 0%, transparent 70%); }
+.badge-card.bc-cobalt:hover { border-color: rgba(76,142,245,0.4); }
+
+/* Violet badge */
+.badge-card.bc-violet { border-top-color: var(--violet); }
+.badge-card.bc-violet::before { background: radial-gradient(ellipse at top, rgba(139,92,246,0.08) 0%, transparent 70%); }
+.badge-card.bc-violet:hover { border-color: rgba(139,92,246,0.4); }
+
+/* Green badge */
+.badge-card.bc-green { border-top-color: var(--green); }
+.badge-card.bc-green::before { background: radial-gradient(ellipse at top, rgba(34,197,94,0.08) 0%, transparent 70%); }
+.badge-card.bc-green:hover { border-color: rgba(34,197,94,0.4); }
+
+.badge-icon-wrap {
+  width: 56px; height: 56px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px; margin-bottom: 16px;
+  position: relative;
+}
+
+.badge-icon-wrap::after {
+  content: '';
+  position: absolute; inset: -4px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  opacity: 0.25;
+}
+
+.bc-gold   .badge-icon-wrap { background: var(--gold-dim);   color: var(--gold); }
+.bc-teal   .badge-icon-wrap { background: var(--teal-dim);   color: var(--teal); }
+.bc-cobalt .badge-icon-wrap { background: var(--cobalt-dim); color: var(--cobalt); }
+.bc-violet .badge-icon-wrap { background: rgba(139,92,246,0.12); color: var(--violet); }
+.bc-green  .badge-icon-wrap { background: rgba(34,197,94,0.12);  color: var(--green); }
+
+.badge-name {
+  font-family: var(--serif);
+  font-size: 18px; color: var(--chalk);
+  margin-bottom: 6px; line-height: 1.2;
+}
+
+.badge-desc {
+  font-size: 13px; color: var(--muted);
+  line-height: 1.6; margin-bottom: 16px;
+}
+
+.badge-criteria {
+  display: flex; flex-direction: column; gap: 6px;
+  padding: 12px; background: rgba(0,0,0,0.2);
+  border-radius: 4px; border: 1px solid var(--border);
+}
+
+.criteria-item {
+  display: flex; align-items: center; gap: 8px;
+  font-family: var(--mono);
+  font-size: 10px; color: var(--muted);
+}
+
+.criteria-item.met { color: var(--green); }
+.criteria-item::before { content: '○'; flex-shrink: 0; }
+.criteria-item.met::before { content: '✓'; }
+
+.badge-footer {
+  margin-top: 16px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+
+.badge-auto-tag {
+  font-family: var(--mono);
+  font-size: 9px; letter-spacing: 1px;
+  text-transform: uppercase; padding: 3px 8px;
+  border-radius: 2px; background: rgba(34,197,94,0.1);
+  color: var(--green); border: 1px solid rgba(34,197,94,0.2);
+}
+
+.badge-holders {
+  font-family: var(--mono);
+  font-size: 10px; color: var(--muted);
+}
+
+/* Verification chain diagram */
+.verify-chain {
+  background: var(--s2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 32px;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  overflow-x: auto;
+}
+
+.chain-step {
+  display: flex; flex-direction: column;
+  align-items: center; gap: 8px;
+  min-width: 120px;
+}
+
+.chain-icon {
+  width: 48px; height: 48px; border-radius: 50%;
+  background: var(--s3);
+  border: 1px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+}
+
+.chain-label {
+  font-family: var(--mono);
+  font-size: 10px; color: var(--muted);
+  letter-spacing: 0.5px; text-align: center;
+  line-height: 1.4;
+}
+
+.chain-arrow {
+  flex: 1; height: 1px;
+  background: linear-gradient(to right, var(--border2), var(--border));
+  position: relative; min-width: 40px;
+}
+
+.chain-arrow::after {
+  content: '›';
+  position: absolute; right: -4px; top: -9px;
+  color: var(--muted); font-size: 18px;
+}
+
+/* ══════════════════════════════════════════════
+   FEATURE 2 — BLUEPRINT PORTFOLIO
+══════════════════════════════════════════════ */
+#portfolio .section-tag { color: var(--cobalt); }
+#portfolio .section-title em { color: var(--cobalt); font-style: italic; }
+
+.portfolio-viewer {
+  background: var(--s2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+/* Phase selector tabs */
+.phase-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  background: var(--s1);
+  overflow-x: auto;
+}
+
+.phase-tab {
+  display: flex; align-items: center; gap: 8px;
+  padding: 14px 24px;
+  font-family: var(--mono);
+  font-size: 11px; letter-spacing: 0.5px;
+  color: var(--muted);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+  transition: all 0.2s;
+  background: none; border-left: none; border-right: none; border-top: none;
+}
+
+.phase-tab:hover { color: var(--chalk); }
+.phase-tab.active { color: var(--cobalt); border-bottom-color: var(--cobalt); }
+
+.phase-num {
+  width: 20px; height: 20px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 9px; font-weight: 600;
+  background: var(--s3); color: var(--muted);
+}
+
+.phase-tab.active .phase-num {
+  background: var(--cobalt-dim); color: var(--cobalt);
+}
+
+/* 3D gallery stage */
+.gallery-stage {
+  position: relative;
+  height: 420px;
+  background: #080c10;
+  overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* Perspective 3D photo wall */
+.photo-wall {
+  display: none;
+  perspective: 1000px;
+  position: relative;
+  width: 100%; height: 100%;
+  align-items: center; justify-content: center;
+}
+
+.photo-wall.active { display: flex; }
+
+.photo-3d-row {
+  display: flex; gap: 16px;
+  transform-style: preserve-3d;
+  animation: rotate3d 20s linear infinite;
+}
+
+@keyframes rotate3d {
+  0%   { transform: rotateY(-5deg); }
+  50%  { transform: rotateY(5deg); }
+  100% { transform: rotateY(-5deg); }
+}
+
+.photo-3d-row:hover { animation-play-state: paused; }
+
+.photo-tile {
+  width: 200px; height: 280px;
+  border-radius: 6px;
+  overflow: hidden;
+  position: relative;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: transform 0.3s;
+  border: 1px solid var(--border2);
+}
+
+.photo-tile:hover { transform: scale(1.04) translateZ(20px); z-index: 10; }
+
+/* SVG-generated placeholder photos */
+.photo-svg {
+  width: 100%; height: 100%;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 8px; position: relative;
+}
+
+.photo-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 50%);
+}
+
+.photo-label {
+  position: absolute; bottom: 10px; left: 10px; right: 10px;
+  font-family: var(--mono);
+  font-size: 10px; color: rgba(255,255,255,0.8);
+  letter-spacing: 0.5px;
+}
+
+.photo-date {
+  font-size: 9px; color: rgba(255,255,255,0.4);
+  margin-top: 2px;
+}
+
+/* Phase status bar */
+.phase-status {
+  display: flex; align-items: center;
+  padding: 14px 24px; gap: 12px;
+  background: var(--s1);
+  border-top: 1px solid var(--border);
+}
+
+.phase-progress-wrap {
+  flex: 1;
+}
+
+.phase-progress-label {
+  font-family: var(--mono);
+  font-size: 10px; color: var(--muted);
+  letter-spacing: 0.5px; margin-bottom: 5px;
+  display: flex; justify-content: space-between;
+}
+
+.phase-progress-bar {
+  height: 4px; background: var(--dim);
+  border-radius: 2px; overflow: hidden;
+}
+
+.phase-progress-fill {
+  height: 100%; border-radius: 2px;
+  transition: width 0.8s cubic-bezier(0.4,0,0.2,1);
+}
+
+.phase-meta {
+  font-family: var(--mono);
+  font-size: 10px; color: var(--muted);
+  text-align: right;
+}
+
+/* 360° toggle */
+.view-controls {
+  display: flex; gap: 8px;
+  padding: 12px 24px;
+  background: var(--s2);
+  border-top: 1px solid var(--border);
+}
+
+.view-btn {
+  font-family: var(--mono);
+  font-size: 10px; letter-spacing: 0.5px;
+  padding: 6px 14px; border-radius: 3px;
+  cursor: pointer; border: 1px solid var(--border2);
+  color: var(--muted); background: none;
+  transition: all 0.2s;
+}
+
+.view-btn.active, .view-btn:hover {
+  color: var(--cobalt);
+  border-color: rgba(76,142,245,0.4);
+  background: var(--cobalt-dim);
+}
+
+/* 360 panorama viewer */
+.panorama-viewer {
+  display: none;
+  position: relative;
+  height: 340px;
+  overflow: hidden;
+  cursor: grab;
+}
+
+.panorama-viewer.active { display: block; }
+.panorama-viewer:active { cursor: grabbing; }
+
+.panorama-strip {
+  display: flex;
+  height: 100%;
+  transition: transform 0.1s linear;
+  will-change: transform;
+}
+
+.panorama-frame {
+  min-width: 340px; height: 100%;
+  flex-shrink: 0;
+}
+
+.pan-hud {
+  position: absolute; bottom: 12px; left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--mono);
+  font-size: 10px; color: rgba(255,255,255,0.5);
+  background: rgba(0,0,0,0.4);
+  padding: 5px 12px; border-radius: 20px;
+  letter-spacing: 1px;
+  pointer-events: none;
+}
+
+/* ══════════════════════════════════════════════
+   FEATURE 3 — REFERENCE LOCKBOX
+══════════════════════════════════════════════ */
+#lockbox .section-tag { color: var(--teal); }
+#lockbox .section-title em { color: var(--teal); font-style: italic; }
+
+.lockbox-layout {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 24px;
+  margin-bottom: 32px;
+}
+
+/* Reference list */
+.reference-list {
+  display: flex; flex-direction: column; gap: 12px;
+}
+
+.reference-card {
+  background: var(--s2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 20px;
+  display: grid;
+  grid-template-columns: 48px 1fr auto;
+  gap: 16px;
+  align-items: start;
+  transition: border-color 0.2s;
+  cursor: pointer;
+}
+
+.reference-card:hover { border-color: var(--border2); }
+
+.ref-avatar {
+  width: 48px; height: 48px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--serif);
+  font-size: 20px; color: #0a0a0a;
+  flex-shrink: 0;
+}
+
+.ref-name {
+  font-size: 14px; font-weight: 600; color: var(--chalk);
+  margin-bottom: 3px;
+}
+
+.ref-project {
+  font-size: 12px; color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.ref-type-row {
+  display: flex; align-items: center; gap: 8px;
+}
+
+.ref-type {
+  font-family: var(--mono);
+  font-size: 9px; letter-spacing: 1px; text-transform: uppercase;
+  padding: 3px 8px; border-radius: 2px;
+}
+
+.ref-type.video {
+  background: rgba(201,168,76,0.12); color: var(--gold);
+  border: 1px solid rgba(201,168,76,0.25);
+}
+
+.ref-type.cert {
+  background: rgba(31,214,192,0.1); color: var(--teal);
+  border: 1px solid rgba(31,214,192,0.2);
+}
+
+.ref-type.doc {
+  background: rgba(76,142,245,0.1); color: var(--cobalt);
+  border: 1px solid rgba(76,142,245,0.2);
+}
+
+.ref-date {
+  font-family: var(--mono);
+  font-size: 10px; color: var(--muted);
+}
+
+/* Crypto hash display */
+.hash-display {
+  display: flex; align-items: center; gap: 6px;
+  margin-top: 10px; padding: 8px 10px;
+  background: rgba(0,0,0,0.3);
+  border-radius: 4px; border: 1px solid var(--border);
+}
+
+.hash-label {
+  font-family: var(--mono);
+  font-size: 9px; color: var(--teal);
+  white-space: nowrap; letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.hash-value {
+  font-family: var(--mono);
+  font-size: 9px; color: var(--muted);
+  overflow: hidden; text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hash-badge {
+  flex-shrink: 0;
+  font-family: var(--mono);
+  font-size: 9px; padding: 2px 6px;
+  border-radius: 2px;
+  background: rgba(34,197,94,0.1);
+  color: var(--green);
+  border: 1px solid rgba(34,197,94,0.2);
+}
+
+/* Ref status */
+.ref-status {
+  display: flex; flex-direction: column;
+  align-items: flex-end; gap: 8px;
+}
+
+.status-chip {
+  font-family: var(--mono);
+  font-size: 9px; letter-spacing: 1px; text-transform: uppercase;
+  padding: 4px 10px; border-radius: 20px;
+}
+
+.status-chip.verified {
+  background: rgba(34,197,94,0.1); color: var(--green);
+  border: 1px solid rgba(34,197,94,0.25);
+}
+
+.status-chip.pending {
+  background: rgba(201,168,76,0.1); color: var(--gold);
+  border: 1px solid rgba(201,168,76,0.25);
+}
+
+.ref-score {
+  font-family: var(--mono);
+  font-size: 20px; color: var(--chalk);
+  text-align: right;
+}
+
+.ref-score-label {
+  font-size: 9px; color: var(--muted);
+  text-align: right; letter-spacing: 0.5px;
+}
+
+/* Upload panel */
+.upload-panel {
+  background: var(--s2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  height: fit-content;
+  position: sticky; top: 72px;
+}
+
+.upload-header {
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--border);
+  background: var(--s1);
+}
+
+.upload-title {
+  font-family: var(--serif);
+  font-size: 16px; color: var(--chalk);
+  margin-bottom: 3px;
+}
+
+.upload-sub {
+  font-size: 12px; color: var(--muted);
+}
+
+.upload-body { padding: 20px; }
+
+.upload-step {
+  display: flex; gap: 12px;
+  margin-bottom: 20px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.upload-step:last-of-type { border-bottom: none; margin-bottom: 0; }
+
+.step-num-circle {
+  width: 28px; height: 28px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono);
+  font-size: 11px; font-weight: 500;
+  background: var(--s3); color: var(--teal);
+  border: 1px solid rgba(31,214,192,0.3);
+  flex-shrink: 0; margin-top: 2px;
+}
+
+.step-content {}
+
+.step-title {
+  font-size: 13px; font-weight: 500; color: var(--chalk);
+  margin-bottom: 4px;
+}
+
+.step-desc {
+  font-size: 12px; color: var(--muted); line-height: 1.5;
+}
+
+/* Drop zone */
+.drop-zone {
+  border: 2px dashed rgba(31,214,192,0.2);
+  border-radius: 6px;
+  padding: 24px 16px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: rgba(31,214,192,0.02);
+  margin-top: 10px;
+}
+
+.drop-zone:hover {
+  border-color: rgba(31,214,192,0.4);
+  background: rgba(31,214,192,0.05);
+}
+
+.drop-icon { font-size: 28px; margin-bottom: 8px; }
+
+.drop-text {
+  font-family: var(--mono);
+  font-size: 10px; color: var(--muted);
+  letter-spacing: 0.5px;
+}
+
+.btn-upload {
+  width: 100%; margin-top: 16px;
+  background: rgba(31,214,192,0.12);
+  border: 1px solid rgba(31,214,192,0.3);
+  color: var(--teal);
+  padding: 11px;
+  border-radius: 4px;
+  font-family: var(--mono);
+  font-size: 11px; letter-spacing: 1px; text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-upload:hover {
+  background: rgba(31,214,192,0.2);
+  border-color: rgba(31,214,192,0.5);
+}
+
+/* Crypto verification explainer */
+.crypto-explainer {
+  background: var(--s2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 28px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 20px;
+}
+
+.crypto-step {
+  display: flex; flex-direction: column; gap: 10px;
+}
+
+.crypto-step-icon {
+  font-size: 24px;
+}
+
+.crypto-step-title {
+  font-family: var(--mono);
+  font-size: 11px; color: var(--chalk);
+  letter-spacing: 0.5px; text-transform: uppercase;
+}
+
+.crypto-step-desc {
+  font-size: 12px; color: var(--muted);
+  line-height: 1.6;
+}
+
+.code-snip {
+  font-family: var(--mono);
+  font-size: 10px; color: var(--teal);
+  background: rgba(0,0,0,0.3);
+  padding: 6px 10px; border-radius: 3px;
+  border: 1px solid var(--border);
+  word-break: break-all;
+  line-height: 1.5;
+}
+
+/* ══════════════════════════════════════════════
+   BACKEND SPEC CARDS
+══════════════════════════════════════════════ */
+.spec-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+  margin-top: 40px;
+}
+
+.spec-card {
+  background: var(--s2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 20px;
+}
+
+.spec-card-label {
+  font-family: var(--mono);
+  font-size: 9px; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 10px;
+}
+
+.spec-card-title {
+  font-family: var(--serif);
+  font-size: 16px; color: var(--chalk);
+  margin-bottom: 8px;
+}
+
+.spec-list {
+  display: flex; flex-direction: column; gap: 5px;
+}
+
+.spec-item {
+  font-family: var(--mono);
+  font-size: 11px; color: var(--muted);
+  display: flex; align-items: flex-start; gap: 6px;
+  line-height: 1.5;
+}
+
+.spec-item::before { content: '—'; flex-shrink: 0; }
+
+/* ══════════════════════════════════════════════
+   FOOTER BANNER
+══════════════════════════════════════════════ */
+.footer-banner {
+  position: relative; z-index: 1;
+  padding: 64px 48px;
+  text-align: center;
+  background: var(--s1);
+}
+
+.footer-banner h2 {
+  font-family: var(--serif);
+  font-size: 36px; margin-bottom: 12px;
+  font-style: italic;
+}
+
+.footer-banner p {
+  color: var(--muted); font-size: 15px;
+  max-width: 480px; margin: 0 auto 24px;
+}
+
+.btn-primary {
+  display: inline-block;
+  background: var(--gold);
+  color: #0a0a0a;
+  padding: 13px 32px; border-radius: 4px;
+  font-family: var(--mono);
+  font-size: 12px; letter-spacing: 1px; text-transform: uppercase;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background 0.2s, transform 0.2s;
+  border: none; cursor: pointer;
+}
+
+.btn-primary:hover { background: var(--gold2); transform: translateY(-1px); }
+
+/* ══════════════════════════════════════════════
+   ANIMATIONS
+══════════════════════════════════════════════ */
+.fade-up {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.fade-up.visible { opacity: 1; transform: translateY(0); }
+
+/* Stagger children */
+.stagger > * { transition-delay: calc(var(--i, 0) * 0.08s); }
+
+/* Shine sweep animation for verified badges */
+@keyframes shine {
+  0%   { transform: translateX(-100%) skewX(-20deg); }
+  100% { transform: translateX(300%) skewX(-20deg); }
+}
+
+.badge-card:hover .shine {
+  position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.06), transparent);
+  animation: shine 0.7s ease forwards;
+  pointer-events: none;
+}
+
+/* Pulse ring for verified items */
+@keyframes pulse-ring {
+  0%   { transform: scale(1); opacity: 0.6; }
+  100% { transform: scale(1.4); opacity: 0; }
+}
+
+.pulse-ring {
+  position: absolute; inset: -4px;
+  border-radius: 50%;
+  border: 1px solid var(--green);
+  animation: pulse-ring 2s ease-out infinite;
+}
+
+/* Hash reveal */
+@keyframes type-hash {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ══════════════════════════════════════════════
+   RESPONSIVE
+══════════════════════════════════════════════ */
+@media (max-width: 900px) {
+  .lockbox-layout { grid-template-columns: 1fr; }
+  .upload-panel { position: static; }
+  nav { padding: 0 20px; }
+  .section { padding: 56px 24px; }
+  .hero  { padding: 56px 24px; }
+}
+
+@media (max-width: 600px) {
+  .badge-showcase { grid-template-columns: 1fr; }
+  .nav-tabs { display: none; }
+  .crypto-explainer { grid-template-columns: 1fr; }
+  .reference-card { grid-template-columns: 40px 1fr; }
+  .ref-status { display: none; }
+}
+
+</style>
+</head>
+<body>
+
+<!-- ══ NAV ══ -->
+<nav>
+  <a href="/" class="nav-logo">
+    <div class="nav-hex">B</div>
+    BuildTrust
+  </a>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="scrollTo('badges')">🏅 Badges</button>
+    <button class="nav-tab" onclick="scrollTo('portfolio')">📐 Blueprint</button>
+    <button class="nav-tab" onclick="scrollTo('lockbox')">🔐 Lockbox</button>
+  </div>
+</nav>
+
+<!-- ══ HERO ══ -->
+<div class="hero fade-up">
+  <div class="hero-eyebrow">Premium Platform Features</div>
+  <h1>Built for <em>Trust</em><br>at Every Layer</h1>
+  <p class="hero-desc">
+    Three advanced features that transform BuildTrust from a directory
+    into a cryptographically-verifiable reputation system.
+  </p>
+  <div class="feature-pills">
+    <span class="pill pill-gold">🏅 Milestone Badges</span>
+    <span class="pill pill-cobalt">📐 Blueprint Portfolio</span>
+    <span class="pill pill-teal">🔐 Reference Lockbox</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+   FEATURE 1 — MILESTONE BADGES
+══════════════════════════════════════════════ -->
+<section class="section fade-up" id="badges">
+  <div class="section-tag">Feature 01</div>
+  <h2 class="section-title">Verified <em>Milestone Badges</em></h2>
+  <p class="section-sub">
+    Automated badges triggered by real data — project completion records,
+    safety incident logs, and energy audit certificates.
+    No self-reporting. No fakes.
+  </p>
+
+  <div class="badge-showcase stagger">
+
+    <!-- Badge 1 -->
+    <div class="badge-card bc-gold fade-up" style="--i:0">
+      <div class="shine"></div>
+      <div class="badge-icon-wrap">🕐</div>
+      <div class="badge-name">100% On-Time Completion</div>
+      <div class="badge-desc">
+        Awarded when all 10+ tracked projects are delivered on or before
+        the client-agreed deadline.
+      </div>
+      <div class="badge-criteria">
+        <div class="criteria-item met">≥10 completed projects on record</div>
+        <div class="criteria-item met">0% late delivery rate (rolling 2yr)</div>
+        <div class="criteria-item met">Client sign-off on each milestone</div>
+        <div class="criteria-item">Re-verified every 12 months</div>
+      </div>
+      <div class="badge-footer">
+        <span class="badge-auto-tag">Auto-verified</span>
+        <span class="badge-holders">847 holders</span>
+      </div>
+    </div>
+
+    <!-- Badge 2 -->
+    <div class="badge-card bc-green fade-up" style="--i:1">
+      <div class="shine"></div>
+      <div class="badge-icon-wrap">🛡️</div>
+      <div class="badge-name">Zero Safety Violations</div>
+      <div class="badge-desc">
+        365 consecutive days with zero OSHA-reportable incidents,
+        verified against federal safety incident records.
+      </div>
+      <div class="badge-criteria">
+        <div class="criteria-item met">0 OSHA recordable incidents (365d)</div>
+        <div class="criteria-item met">Active workers' comp policy</div>
+        <div class="criteria-item met">Safety plan on file</div>
+        <div class="criteria-item">Monthly automated OSHA API check</div>
+      </div>
+      <div class="badge-footer">
+        <span class="badge-auto-tag">Auto-verified</span>
+        <span class="badge-holders">312 holders</span>
+      </div>
+    </div>
+
+    <!-- Badge 3 -->
+    <div class="badge-card bc-teal fade-up" style="--i:2">
+      <div class="shine"></div>
+      <div class="badge-icon-wrap">⚡</div>
+      <div class="badge-name">Energy Efficiency Specialist</div>
+      <div class="badge-desc">
+        Contractor has completed 5+ LEED, ENERGY STAR, or
+        Passive House certified projects with audit documentation.
+      </div>
+      <div class="badge-criteria">
+        <div class="criteria-item met">≥5 green-certified completions</div>
+        <div class="criteria-item met">Third-party energy audit on file</div>
+        <div class="criteria-item">LEED AP or equivalent credential</div>
+        <div class="criteria-item">Client energy savings documented</div>
+      </div>
+      <div class="badge-footer">
+        <span class="badge-auto-tag">Auto-verified</span>
+        <span class="badge-holders">189 holders</span>
+      </div>
+    </div>
+
+    <!-- Badge 4 -->
+    <div class="badge-card bc-cobalt fade-up" style="--i:3">
+      <div class="shine"></div>
+      <div class="badge-icon-wrap">⭐</div>
+      <div class="badge-name">5-Star Streak (24mo)</div>
+      <div class="badge-desc">
+        Maintained an average rating of 4.8★ or above across
+        20+ verified client reviews over 24 consecutive months.
+      </div>
+      <div class="badge-criteria">
+        <div class="criteria-item met">≥20 verified reviews</div>
+        <div class="criteria-item met">Avg ≥4.8★ over 24 months</div>
+        <div class="criteria-item met">No unresolved disputes</div>
+        <div class="criteria-item">Rolling window, rechecked monthly</div>
+      </div>
+      <div class="badge-footer">
+        <span class="badge-auto-tag">Auto-verified</span>
+        <span class="badge-holders">94 holders</span>
+      </div>
+    </div>
+
+    <!-- Badge 5 -->
+    <div class="badge-card bc-violet fade-up" style="--i:4">
+      <div class="shine"></div>
+      <div class="badge-icon-wrap">💎</div>
+      <div class="badge-name">Elite Contractor</div>
+      <div class="badge-desc">
+        The pinnacle badge — all five milestone criteria met simultaneously
+        for 12 consecutive months. Less than 1% of contractors qualify.
+      </div>
+      <div class="badge-criteria">
+        <div class="criteria-item">On-time + Safety + Energy badges active</div>
+        <div class="criteria-item">5-Star Streak badge active</div>
+        <div class="criteria-item">Reference Lockbox: ≥3 verified refs</div>
+        <div class="criteria-item">Platform tenure ≥24 months</div>
+      </div>
+      <div class="badge-footer">
+        <span class="badge-auto-tag">Auto-verified</span>
+        <span class="badge-holders">23 holders</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Verification chain -->
+  <h3 style="font-family:var(--serif); font-size:20px; margin-bottom:20px; color:var(--chalk)">
+    How Badge Verification Works
+  </h3>
+  <div class="verify-chain fade-up">
+    <div class="chain-step">
+      <div class="chain-icon">📡</div>
+      <div class="chain-label">Data Source<br>API Pull</div>
+    </div>
+    <div class="chain-arrow"></div>
+    <div class="chain-step">
+      <div class="chain-icon">🔍</div>
+      <div class="chain-label">Criteria<br>Evaluator</div>
+    </div>
+    <div class="chain-arrow"></div>
+    <div class="chain-step">
+      <div class="chain-icon">🤖</div>
+      <div class="chain-label">Celery<br>Worker</div>
+    </div>
+    <div class="chain-arrow"></div>
+    <div class="chain-step">
+      <div class="chain-icon">✅</div>
+      <div class="chain-label">Badge<br>Issued</div>
+    </div>
+    <div class="chain-arrow"></div>
+    <div class="chain-step">
+      <div class="chain-icon">🔔</div>
+      <div class="chain-label">Contractor<br>Notified</div>
+    </div>
+    <div class="chain-arrow"></div>
+    <div class="chain-step">
+      <div class="chain-icon">🔁</div>
+      <div class="chain-label">Monthly<br>Re-check</div>
+    </div>
+  </div>
+
+  <!-- Backend spec -->
+  <div class="spec-grid fade-up">
+    <div class="spec-card">
+      <div class="spec-card-label">Database Table</div>
+      <div class="spec-card-title">milestone_badges</div>
+      <div class="spec-list">
+        <div class="spec-item">contractor_id FK</div>
+        <div class="spec-item">badge_slug (on_time | zero_safety | energy…)</div>
+        <div class="spec-item">awarded_at TIMESTAMPTZ</div>
+        <div class="spec-item">expires_at TIMESTAMPTZ</div>
+        <div class="spec-item">data_snapshot JSONB</div>
+        <div class="spec-item">verified_by TEXT (api_source)</div>
+      </div>
+    </div>
+    <div class="spec-card">
+      <div class="spec-card-label">Celery Beat Schedule</div>
+      <div class="spec-card-title">Auto-check Tasks</div>
+      <div class="spec-list">
+        <div class="spec-item">check_ontime_badge — runs nightly 2am</div>
+        <div class="spec-item">check_safety_badge — runs weekly (Mon)</div>
+        <div class="spec-item">check_energy_badge — runs monthly (1st)</div>
+        <div class="spec-item">revoke_expired_badges — runs daily</div>
+        <div class="spec-item">notify_contractor_badge — on award</div>
+      </div>
+    </div>
+    <div class="spec-card">
+      <div class="spec-card-label">External APIs</div>
+      <div class="spec-card-title">Data Sources</div>
+      <div class="spec-list">
+        <div class="spec-item">OSHA API — safety incident records</div>
+        <div class="spec-item">ENERGY STAR API — project certifications</div>
+        <div class="spec-item">State licensing APIs — project completions</div>
+        <div class="spec-item">Internal DB — ratings + reviews</div>
+        <div class="spec-item">Client sign-offs — completion dates</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+   FEATURE 2 — BLUEPRINT PORTFOLIO
+══════════════════════════════════════════════ -->
+<section class="section fade-up" id="portfolio">
+  <div class="section-tag">Feature 02</div>
+  <h2 class="section-title">The <em>Blueprint</em> Portfolio</h2>
+  <p class="section-sub">
+    Interactive phase-by-phase project documentation with 360° panoramic
+    viewing. Clients see the full journey, not just the highlight reel.
+  </p>
+
+  <div class="portfolio-viewer fade-up">
+
+    <!-- Phase tabs -->
+    <div class="phase-tabs">
+      <button class="phase-tab active" onclick="setPhase(0)">
+        <div class="phase-num">1</div>
+        Site Prep
+      </button>
+      <button class="phase-tab" onclick="setPhase(1)">
+        <div class="phase-num">2</div>
+        Foundation
+      </button>
+      <button class="phase-tab" onclick="setPhase(2)">
+        <div class="phase-num">3</div>
+        Framing
+      </button>
+      <button class="phase-tab" onclick="setPhase(3)">
+        <div class="phase-num">4</div>
+        Electrical
+      </button>
+      <button class="phase-tab" onclick="setPhase(4)">
+        <div class="phase-num">5</div>
+        Finish
+      </button>
+    </div>
+
+    <!-- View toggle -->
+    <div class="view-controls">
+      <button class="view-btn active" onclick="setView('gallery', this)">⬡ Gallery</button>
+      <button class="view-btn" onclick="setView('panorama', this)">↔ 360° View</button>
+    </div>
+
+    <!-- Gallery view -->
+    <div class="gallery-stage" id="gallery-view">
+
+      <!-- Phase 1: Site Prep -->
+      <div class="photo-wall active" data-phase="0">
+        <div class="photo-3d-row">
+          <div class="photo-tile">
+            <svg class="photo-svg" viewBox="0 0 200 280" xmlns="http://www.w3.org/2000/svg">
+              <rect width="200" height="280" fill="#1a2030"/>
+              <rect x="20" y="200" width="160" height="30" fill="#8b6914" rx="2"/>
+              <rect x="40" y="180" width="120" height="25" fill="#6b5010" rx="2"/>
+              <circle cx="100" cy="120" r="40" fill="none" stroke="#4c8ef5" stroke-width="1" stroke-dasharray="4,4"/>
+              <line x1="100" y1="60" x2="100" y2="180" stroke="#4c8ef5" stroke-width="0.5" stroke-dasharray="3,3"/>
+              <line x1="40" y1="120" x2="160" y2="120" stroke="#4c8ef5" stroke-width="0.5" stroke-dasharray="3,3"/>
+              <text x="100" y="55" fill="#4c8ef5" font-size="8" text-anchor="middle" font-family="monospace">SURVEY STAKE</text>
+            </svg>
+            <div class="photo-overlay"></div>
+            <div class="photo-label">Lot Survey &amp; Staking<div class="photo-date">Day 01</div></div>
+          </div>
+          <div class="photo-tile">
+            <svg class="photo-svg" viewBox="0 0 200 280" xmlns="http://www.w3.org/2000/svg">
+              <rect width="200" height="280" fill="#131a22"/>
+              <rect x="0" y="180" width="200" height="100" fill="#3d2e1a"/>
+              <rect x="10" y="160" width="180" height="25" fill="#5a4020"/>
+              <rect x="30" y="140" width="140" height="22" fill="#4a3418"/>
+              <rect x="60" y="100" width="80" height="40" fill="#8b6020" rx="2"/>
+              <text x="100" y="90" fill="#c9a84c" font-size="9" text-anchor="middle" font-family="monospace">EXCAVATION</text>
+            </svg>
+            <div class="photo-overlay"></div>
+            <div class="photo-label">Excavation Begin<div class="photo-date">Day 03</div></div>
+          </div>
+          <div class="photo-tile">
+            <svg class="photo-svg" viewBox="0 0 200 280" xmlns="http://www.w3.org/2000/svg">
+              <rect width="200" height="280" fill="#0f1620"/>
+              <rect x="0" y="200" width="200" height="80" fill="#4a3820"/>
+              <rect x="20" y="150" width="160" height="55" fill="#2a2010"/>
+              <line x1="0" y1="200" x2="200" y2="200" stroke="#c9a84c" stroke-width="1"/>
+              <circle cx="50" cy="140" r="8" fill="#c9a84c" opacity="0.6"/>
+              <circle cx="100" cy="135" r="8" fill="#c9a84c" opacity="0.6"/>
+              <circle cx="150" cy="138" r="8" fill="#c9a84c" opacity="0.6"/>
+              <text x="100" y="115" fill="#64748b" font-size="8" text-anchor="middle" font-family="monospace">GRADE MARKERS</text>
+            </svg>
+            <div class="photo-overlay"></div>
+            <div class="photo-label">Grade &amp; Level<div class="photo-date">Day 05</div></div>
+          </div>
+          <div class="photo-tile">
+            <svg class="photo-svg" viewBox="0 0 200 280" xmlns="http://www.w3.org/2000/svg">
+              <rect width="200" height="280" fill="#0d1520"/>
+              <rect x="0" y="210" width="200" height="70" fill="#4a5060"/>
+              <rect x="30" y="170" width="140" height="45" fill="#384050"/>
+              <circle cx="100" cy="140" r="30" fill="none" stroke="#1fd6c0" stroke-width="2" opacity="0.5"/>
+              <text x="100" y="145" fill="#1fd6c0" font-size="9" text-anchor="middle" font-family="monospace">COMPACTION</text>
+            </svg>
+            <div class="photo-overlay"></div>
+            <div class="photo-label">Soil Compaction<div class="photo-date">Day 07</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phase 2: Foundation -->
+      <div class="photo-wall" data-phase="1">
+        <div class="photo-3d-row">
+          <div class="photo-tile">
+            <svg class="photo-svg" viewBox="0 0 200 280" xmlns="http://www.w3.org/2000/svg">
+              <rect width="200" height="280" fill="#0e1520"/>
+              <rect x="20" y="180" width="160" height="60" fill="#5a5a6a"/>
+              <rect x="30" y="190" width="140" height="8" fill="#888898"/>
+              <rect x="30" y="210" width="140" height="8" fill="#888898"/>
+              <line x1="40" y1="180" x2="40" y2="240" stroke="#c0c0d0" stroke-width="1.5"/>
+              <line x1="70" y1="180" x2="70" y2="240" stroke="#c0c0d0" stroke-width="1.5"/>
+              <line x1="100" y1="180" x2="100" y2="240" stroke="#c0c0d0" stroke-width="1.5"/>
+              <line x1="130" y1="180" x2="130" y2="240" stroke="#c0c0d0" stroke-width="1.5"/>
+              <line x1="160" y1="180" x2="160" y2="240" stroke="#c0c0d0" stroke-width="1.5"/>
+              <text x="100" y="165" fill="#c9a84c" font-size="9" text-anchor="middle" font-family="monospace">REBAR CAGE</text>
+            </svg>
+            <div class="photo-overlay"></div>
+            <div class="photo-label">Rebar Placement<div class="photo-date">Day 12</div></div>
+          </div>
+          <div class="photo-tile">
+            <svg class="photo-svg" viewBox="0 0 200 280" xmlns="http://www.w3.org/2000/svg">
+              <rect width="200" height="280" fill="#121820"/>
+              <rect x="0" y="200" width="200" height="80" fill="#8a8a9a"/>
+              <rect x="10" y="180" width="180" height="25" fill="#9a9aaa"/>
+              <ellipse cx="100" cy="180" rx="80" ry="8" fill="#aaaabc"/>
+              <text x="100" y="160" fill="#ffffff" font-size="9" text-anchor="middle" font-family="monospace">POUR IN PROGRESS</text>
+            </svg>
+            <div class="photo-overlay"></div>
+            <div class="photo-label">Concrete Pour<div class="photo-date">Day 15</div></div>
+          </div>
+          <div class="photo-tile">
+            <svg class="photo-svg" viewBox="0 0 200 280" xmlns="http://www.w3.org/2000/svg">
+              <rect width="200" height="280" fill="#0f1822"/>
+              <rect x="15" y="200" width="170" height="50" fill="#787890"/>
+              <rect x="15" y="150" width="170" height="52" fill="#686878"/>
+              <rect x="15" y="148" width="170" height="5" fill="#999aaa"/>
+              <text x="100" y="135" fill="#22c55e" font-size="8" text-anchor="middle" font-family="monospace">INSPECTION PASSED ✓</text>
+            </svg>
+            <div class="photo-overlay"></div>
+            <div class="photo-label">Foundation Cure<div class="photo-date">Day 22</div></div>
+          </div>
+          <div class="photo-tile">
+            <svg class="photo-svg" viewBox="0 0 200 280" xmlns="http://www.w3.org/2000/svg">
+              <rect width="200" height="280" fill="#0d1820"/>
+              <rect x="0" y="220" width="200" height="60" fill="#5a5a6a"/>
+              <rect x="20" y="180" width="160" height="42" fill="#4a4a5a"/>
+              <rect x="20" y="176" width="160" height="6" fill="#909090"/>
+              <text x="100" y="160" fill="#4c8ef5" font-size="8" text-anchor="middle" font-family="monospace">WATERPROOF MEMBRANE</text>
+            </svg>
+            <div class="photo-overlay"></div>
+            <div class="photo-label">Waterproofing<div class="photo-date">Day 25</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phase 3: Framing -->
+      <div class="photo-wall" data-phase="2">
+        <div class="photo-3d-row">
+          <div class="photo-tile">
+            <svg class="photo-svg" viewBox="0 0 200 280" xmlns="http://www.w3.org/2000/svg">
+              <rect width="200" height="280" fill="#0a1520"/>
+              <rect x="0" y="230" width="200" height="50" fill="#6b5a3a"/>
+              <rect x="10" y="80" width="8" height="152" fill="#8b7a5a"/>
+              <rect x="90" y="80" width="8" height="152" fill="#8b7a5a"/>
+              <rect x="180" y="80" width="8" height="152" fill="#8b7a5a"/>
+              <polygon points="5,80 100,20 195,80" fill="#7a6a4a"/>
+              <text x="100" y="200" fill="#c9a84c" font-size="8" text-anchor="middle" font-family="monospace">WALL FRAMING</text>
+            </svg>
+            <div class="photo-overlay"></div>
+            <div class="photo-label">Wall Framing<div class="photo-date">Day 30</div></div>
+          </div>
+          <div class="photo-tile">
+            <svg class="photo-svg" viewBox="0 0 200 280" xmlns="http://www.w3.org/2000/svg">
+              <rect width="200" height="280" fill="#080f18"/>
+              <rect x="0" y="240" width="200" height="40" fill="#5a4a30"/>
+              <polygon points="20,240 100,100 180,240" fill="none" stroke="#8b7a5a" stroke-width="2"/>
+              <line x1="20" y1="240" x2="180" y2="240" stroke="#8b7a5a" stroke-width="2"/>
+              <line x1="60" y1="200" x2="140" y2="200" stroke="#7a6a4a" stroke-width="1.5"/>
+              <line x1="60" y1="200" x2="60" y2="240" stroke="#7a6a4a" stroke-width="1.5"/>
+              <line x1="140" y1="200" x2="140" y2="240" stroke="#7a6a4a" stroke-width="1.5"/>
+              <text x="100" y="85" fill="#64748b" font-size="8" text-anchor="middle" font-family="monospace">ROOF TRUSS</text>
+            </svg>
+            <div class="photo-overlay"></div>
+            <div class="photo-label">Roof Truss Install<div class="photo-date">Day 38</div></div>
+          </div>
+          <div class="photo-tile">
+            <svg class="photo-svg" viewBox="0 0 200 280" xmlns="http://www.w3.org/2000/svg">
+              <rect width="200" height="280" fill="#0c1822"/>
+              <rect x="0" y="240" width="200" height="40" fill="#5a4030"/>
+              <rect x="10" y="100" width="8" height="141" fill="#8b7060"/>
+              <rect x="90" y="100" width="8" height="141" fill="#8b7060"/>
+              <rect x="180" y="100" width="8" height="141" fill="#8b7060"/>
+              <rect x="10" y="100" width="178" height="8" fill="#7a6050"/>
+              <rect x="10" y="170" width="178" height="8" fill="#7a6050"/>
+              <rect x="50" y="108" width="40" height="62" fill="#3a3030"/>
+              <rect x="110" y="108" width="40" height="62" fill="#3a3030"/>
+              <text x="100" y="85" fill="#c9a84c" font-size="8" text-anchor="middle" font-family="monospace">SHEATHING</text>
+            </svg>
+            <div class="photo-overlay"></div>
+            <div class="photo-label">Sheathing<div class="photo-date">Day 44</div></div>
+          </div>
+          <div class="photo-tile">
+            <svg class="photo-svg" viewBox="0 0 200 280" xmlns="http://www.w3.org/2000/svg">
+              <rect width="200" height="280" fill="#0d1822"/>
+              <rect x="0" y="240" width="200" height="40" fill="#4a5060"/>
+              <rect x="0" y="80" width="200" height="162" fill="#2a3040"/>
+              <rect x="10" y="90" width="80" height="60" fill="#1a2030"/>
+              <rect x="110" y="90" width="80" height="60" fill="#1a2030"/>
+              <rect x="60" y="160" width="80" height="80" fill="#1a2030"/>
+              <rect x="0" y="78" width="200" height="5" fill="#3a4050"/>
+              <text x="100" y="65" fill="#22c55e" font-size="8" text-anchor="middle" font-family="monospace">FRAME COMPLETE ✓</text>
+            </svg>
+            <div class="photo-overlay"></div>
+            <div class="photo-label">Frame Complete<div class="photo-date">Day 50</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phase 4: Electrical -->
+      <div class="photo-wall" data-phase="3">
+        <div class="photo-3d-row">
+          <div class="photo-tile">
+            <svg class="photo-svg" viewBox="0 0 200 280" xmlns="http://www.w3.org/2000/svg">
+              <rect width="200" height="280" fill="#060c14"/>
+              <rect x="30" y="60" width="140" height="180" fill="#1a2230" rx="2"/>
+              <rect x="40" y="80" width="50" height="60" fill="#0a1020" rx="1"/>
+              <rect x="110" y="80" width="50" height="60" fill="#0a1020" rx="1"/>
+              <rect x="40" y="160" width="50" height="60" fill="#0a1020" rx="1"/>
+              <rect x="110" y="160" width="50" height="60" fill="#0a1020" rx="1"/>
+              <line x1="100" y1="60" x2="100" y2="240" stroke="#f59e0b" stroke-width="1" opacity="0.6"/>
+              <circle cx="100" cy="60" r="5" fill="#f59e0b" opacity="0.8"/>
+              <text x="100" y="45" fill="#f59e0b" font-size="8" text-anchor="middle" font-family="monospace">PANEL ROUGH-IN</text>
+            </svg>
+            <div class="photo-overlay"></div>
+            <div class="photo-label">Panel Rough-in<div class="photo-date">Day 58</div></div>
+          </div>
+          <div class="photo-tile">
+            <svg class="photo-svg" viewBox="0 0 200 280" xmlns="http://www.w3.org/2000/svg">
+              <rect width="200" height="280" fill="#050a12"/>
+              <line x1="30" y1="60" x2="30" y2="240" stroke="#f59e0b" stroke-width="2"/>
+              <line x1="170" y1="60" x2="170" y2="240" stroke="#f59e0b" stroke-width="2"/>
+              <line x1="30" y1="120" x2="170" y2="120" stroke="#4c8ef5" stroke-width="2"/>
+              <line x1="30" y1="180" x2="170" y2="180" stroke="#4c8ef5" stroke-width="2"/>
+              <circle cx="30" cy="120" r="5" fill="#f59e0b"/>
+              <circle cx="170" cy="120" r="5" fill="#f59e0b"/>
+              <circle cx="100" cy="120" r="8" fill="none" stroke="#22c55e" stroke-width="1.5"/>
+              <text x="100" y="50" fill="#f59e0b" font-size="8" text-anchor="middle" font-family="monospace">WIRING RUNS</text>
+            </svg>
+            <div class="photo-overlay"></div>
+            <div class="photo-label">Wiring Runs<div class="photo-date">Day 62</div></div>
+          </div>
+          <div class="photo-tile">
+            <svg class="photo-svg" viewBox="0 0 200 280" xmlns="http://www.w3.org/2000/svg">
+              <rect width="200" height="280" fill="#060b18"/>
+              <rect x="60" y="100" width="80" height="100" fill="#1a2230" rx="4"/>
+              <rect x="70" y="115" width="60" height="70" fill="#0a1020" rx="2"/>
+              <circle cx="100" cy="150" r="15" fill="none" stroke="#f59e0b" stroke-width="2"/>
+              <circle cx="100" cy="150" r="5" fill="#f59e0b" opacity="0.6"/>
+              <text x="100" y="85" fill="#c9a84c" font-size="8" text-anchor="middle" font-family="monospace">OUTLET BOX</text>
+            </svg>
+            <div class="photo-overlay"></div>
+            <div class="photo-label">Outlet Boxes<div class="photo-date">Day 65</div></div>
+          </div>
+          <div class="photo-tile">
+            <svg class="photo-svg" viewBox="0 0 200 280" xmlns="http://www.w3.org/2000/svg">
+              <rect width="200" height="280" fill="#050a12"/>
+              <rect x="80" y="60" width="40" height="50" fill="#1a2030" rx="2"/>
+              <circle cx="100" cy="85" r="18" fill="none" stroke="#f59e0b" stroke-width="1.5"/>
+              <line x1="100" y1="110" x2="100" y2="200" stroke="#f59e0b" stroke-width="1.5"/>
+              <circle cx="100" cy="200" r="6" fill="#f59e0b" opacity="0.8"/>
+              <text x="100" y="230" fill="#22c55e" font-size="8" text-anchor="middle" font-family="monospace">INSPECTED ✓</text>
+            </svg>
+            <div class="photo-overlay"></div>
+            <div class="photo-label">Electrical Inspect<div class="photo-date">Day 70</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phase 5: Finish -->
+      <div class="photo-wall" data-phase="4">
+        <div class="photo-3d-row">
+          <div class="photo-tile">
+            <svg class="photo-svg" viewBox="0 0 200 280" xmlns="http://www.w3.org/2000/svg">
+              <rect width="200" height="280" fill="#10181f"/>
+              <rect x="0" y="200" width="200" height="80" fill="#2a2218"/>
+              <rect x="0" y="60" width="200" height="142" fill="#f0ece4"/>
+              <rect x="0" y="58" width="200" height="5" fill="#ddd8d0"/>
+              <text x="100" y="145" fill="#64748b" font-size="9" text-anchor="middle" font-family="monospace">DRYWALL</text>
+            </svg>
+            <div class="photo-overlay"></div>
+            <div class="photo-label">Drywall Install<div class="photo-date">Day 80</div></div>
+          </div>
+          <div class="photo-tile">
+            <svg class="photo-svg" viewBox="0 0 200 280" xmlns="http://www.w3.org/2000/svg">
+              <rect width="200" height="280" fill="#c8b89a"/>
+              <rect x="0" y="240" width="200" height="40" fill="#8a7a5a"/>
+              <rect x="0" y="230" width="200" height="12" fill="#9a8a6a"/>
+              <text x="100" y="140" fill="#5a4a2a" font-size="9" text-anchor="middle" font-family="monospace">PAINT — COAT 2</text>
+            </svg>
+            <div class="photo-overlay"></div>
+            <div class="photo-label">Paint &amp; Prime<div class="photo-date">Day 88</div></div>
+          </div>
+          <div class="photo-tile">
+            <svg class="photo-svg" viewBox="0 0 200 280" xmlns="http://www.w3.org/2000/svg">
+              <rect width="200" height="280" fill="#12181e"/>
+              <rect x="0" y="220" width="200" height="60" fill="#4a3a2a"/>
+              <rect x="20" y="180" width="160" height="42" fill="#c0a880" rx="2"/>
+              <line x1="20" y1="201" x2="180" y2="201" stroke="#a09060" stroke-width="1"/>
+              <line x1="20" y1="211" x2="180" y2="211" stroke="#a09060" stroke-width="1"/>
+              <line x1="60" y1="180" x2="60" y2="222" stroke="#a09060" stroke-width="1"/>
+              <line x1="100" y1="180" x2="100" y2="222" stroke="#a09060" stroke-width="1"/>
+              <line x1="140" y1="180" x2="140" y2="222" stroke="#a09060" stroke-width="1"/>
+              <text x="100" y="165" fill="#c9a84c" font-size="8" text-anchor="middle" font-family="monospace">HARDWOOD FLOOR</text>
+            </svg>
+            <div class="photo-overlay"></div>
+            <div class="photo-label">Flooring Install<div class="photo-date">Day 95</div></div>
+          </div>
+          <div class="photo-tile">
+            <svg class="photo-svg" viewBox="0 0 200 280" xmlns="http://www.w3.org/2000/svg">
+              <rect width="200" height="280" fill="#1a1410"/>
+              <rect x="0" y="220" width="200" height="60" fill="#3a2a1a"/>
+              <rect x="20" y="80" width="160" height="142" fill="#f8f4ee"/>
+              <rect x="30" y="90" width="60" height="40" fill="#e8e0d0"/>
+              <rect x="110" y="90" width="60" height="40" fill="#e8e0d0"/>
+              <rect x="70" y="150" width="60" height="70" fill="#3a2a1a"/>
+              <circle cx="100" cy="70" r="12" fill="#f0c96a" opacity="0.8"/>
+              <text x="100" y="55" fill="#22c55e" font-size="8" text-anchor="middle" font-family="monospace">PROJECT COMPLETE ✓</text>
+            </svg>
+            <div class="photo-overlay"></div>
+            <div class="photo-label">Final Walkthrough<div class="photo-date">Day 108</div></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- 360 Panorama view -->
+    <div class="panorama-viewer" id="panorama-view">
+      <div class="panorama-strip" id="pano-strip">
+        <div class="panorama-frame">
+          <svg width="340" height="340" viewBox="0 0 340 340" xmlns="http://www.w3.org/2000/svg">
+            <rect width="340" height="340" fill="#0a1520"/>
+            <rect x="0" y="250" width="340" height="90" fill="#3a3020"/>
+            <rect x="0" y="60" width="340" height="192" fill="#1a2030"/>
+            <rect x="20" y="70" width="80" height="100" fill="#0a1020"/>
+            <rect x="140" y="70" width="60" height="100" fill="#0a1020"/>
+            <rect x="240" y="70" width="80" height="100" fill="#0a1020"/>
+            <text x="170" y="200" fill="#4c8ef5" font-size="12" text-anchor="middle" font-family="monospace">← NORTH WALL →</text>
+          </svg>
+        </div>
+        <div class="panorama-frame">
+          <svg width="340" height="340" viewBox="0 0 340 340" xmlns="http://www.w3.org/2000/svg">
+            <rect width="340" height="340" fill="#0c1822"/>
+            <rect x="0" y="260" width="340" height="80" fill="#2a2010"/>
+            <rect x="0" y="60" width="340" height="202" fill="#182030"/>
+            <rect x="60" y="80" width="220" height="60" fill="#0a1020"/>
+            <rect x="100" y="160" width="140" height="100" fill="#0a1020"/>
+            <text x="170" y="205" fill="#c9a84c" font-size="12" text-anchor="middle" font-family="monospace">← EAST WALL →</text>
+          </svg>
+        </div>
+        <div class="panorama-frame">
+          <svg width="340" height="340" viewBox="0 0 340 340" xmlns="http://www.w3.org/2000/svg">
+            <rect width="340" height="340" fill="#0d1a24"/>
+            <rect x="0" y="255" width="340" height="85" fill="#4a3828"/>
+            <rect x="0" y="60" width="340" height="197" fill="#1c2838"/>
+            <rect x="30" y="70" width="90" height="120" fill="#0a1020"/>
+            <rect x="200" y="70" width="110" height="120" fill="#0a1020"/>
+            <circle cx="170" cy="180" r="30" fill="#0a1020"/>
+            <text x="170" y="215" fill="#1fd6c0" font-size="12" text-anchor="middle" font-family="monospace">← SOUTH WALL →</text>
+          </svg>
+        </div>
+        <div class="panorama-frame">
+          <svg width="340" height="340" viewBox="0 0 340 340" xmlns="http://www.w3.org/2000/svg">
+            <rect width="340" height="340" fill="#091520"/>
+            <rect x="0" y="252" width="340" height="88" fill="#3a3020"/>
+            <rect x="0" y="60" width="340" height="194" fill="#162030"/>
+            <rect x="0" y="90" width="340" height="60" fill="#0a1020"/>
+            <rect x="140" y="160" width="60" height="90" fill="#0a1020"/>
+            <text x="170" y="230" fill="#8b5cf6" font-size="12" text-anchor="middle" font-family="monospace">← WEST WALL →</text>
+          </svg>
+        </div>
+      </div>
+      <div class="pan-hud">⟵ DRAG TO ROTATE 360° ⟶</div>
+    </div>
+
+    <!-- Phase status bar -->
+    <div class="phase-status" id="phase-status">
+      <div class="phase-progress-wrap">
+        <div class="phase-progress-label">
+          <span id="phase-name">Site Preparation</span>
+          <span id="phase-pct">100%</span>
+        </div>
+        <div class="phase-progress-bar">
+          <div class="phase-progress-fill" id="phase-fill"
+               style="width:100%; background:var(--gold)"></div>
+        </div>
+      </div>
+      <div class="phase-meta">
+        <div id="phase-photos">4 photos</div>
+        <div id="phase-dates">Day 01 — Day 07</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Spec -->
+  <div class="spec-grid fade-up" style="margin-top:40px">
+    <div class="spec-card">
+      <div class="spec-card-label">Database Tables</div>
+      <div class="spec-card-title">Portfolio Schema</div>
+      <div class="spec-list">
+        <div class="spec-item">project_phases (id, project_id, phase_name, order)</div>
+        <div class="spec-item">phase_media (id, phase_id, storage_key, media_type)</div>
+        <div class="spec-item">panorama_slices (id, phase_id, angle_deg, filename)</div>
+        <div class="spec-item">phase_metadata (lat, lng, timestamp, device)</div>
+        <div class="spec-item">inspector_signoff (phase_id, inspector_id, signed_at)</div>
+      </div>
+    </div>
+    <div class="spec-card">
+      <div class="spec-card-label">Media Pipeline</div>
+      <div class="spec-card-title">Processing Steps</div>
+      <div class="spec-list">
+        <div class="spec-item">Upload → Cloudflare R2 via presigned URL</div>
+        <div class="spec-item">EXIF strip → privacy-safe metadata removal</div>
+        <div class="spec-item">imgix transform → WebP + AVIF auto-format</div>
+        <div class="spec-item">BlurHash → 32-char placeholder generation</div>
+        <div class="spec-item">360° → equirectangular → cube-map slices</div>
+      </div>
+    </div>
+    <div class="spec-card">
+      <div class="spec-card-label">Frontend</div>
+      <div class="spec-card-title">3D Gallery Tech</div>
+      <div class="spec-list">
+        <div class="spec-item">CSS perspective + transform-style: preserve-3d</div>
+        <div class="spec-item">CSS animation — rotateY for auto-rotation</div>
+        <div class="spec-item">360° — equirectangular drag-to-pan viewer</div>
+        <div class="spec-item">IntersectionObserver — lazy load phase media</div>
+        <div class="spec-item">Touch events — swipe support on mobile</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+   FEATURE 3 — REFERENCE LOCKBOX
+══════════════════════════════════════════════ -->
+<section class="section fade-up" id="lockbox">
+  <div class="section-tag">Feature 03</div>
+  <h2 class="section-title">Reference <em>Lockbox</em></h2>
+  <p class="section-sub">
+    A cryptographically-secured vault for client testimonials.
+    Every video and document is SHA-256 hashed on upload,
+    making tampering mathematically detectable.
+  </p>
+
+  <div class="lockbox-layout">
+
+    <!-- Reference list -->
+    <div class="reference-list">
+
+      <div class="reference-card">
+        <div class="ref-avatar" style="background:linear-gradient(135deg,#8b4513,#c9a84c)">M</div>
+        <div>
+          <div class="ref-name">Margaret & Tom Holloway</div>
+          <div class="ref-project">3,400 sqft Custom Home — Atherton, CA — $2.1M</div>
+          <div class="ref-type-row">
+            <span class="ref-type video">📹 Video Testimonial</span>
+            <span class="ref-date">Uploaded Mar 12, 2025</span>
+          </div>
+          <div class="hash-display">
+            <span class="hash-label">SHA-256</span>
+            <span class="hash-value">a3f8e2d1c9b74e6f0a1d3c5e7b9f2a4c8d6e0f2b4a6c8e0d2f4b6a8c0e2d4f6</span>
+            <span class="hash-badge">✓ Valid</span>
+          </div>
+        </div>
+        <div class="ref-status">
+          <span class="status-chip verified">✓ Verified</span>
+          <div class="ref-score">9.8</div>
+          <div class="ref-score-label">Trust Score</div>
+        </div>
+      </div>
+
+      <div class="reference-card">
+        <div class="ref-avatar" style="background:linear-gradient(135deg,#1a4a6b,#4c8ef5)">D</div>
+        <div>
+          <div class="ref-name">Downtown Properties LLC</div>
+          <div class="ref-project">Commercial Office Fit-out — San Francisco, CA — $890K</div>
+          <div class="ref-type-row">
+            <span class="ref-type cert">📄 Completion Certificate</span>
+            <span class="ref-date">Uploaded Jan 28, 2025</span>
+          </div>
+          <div class="hash-display">
+            <span class="hash-label">SHA-256</span>
+            <span class="hash-value">b7d4c1e8f2a5b9c3d0e6f1a4b8c2d5e9f3a6b0c4d7e1f5a9b3c6d0e4f8a2b5c9</span>
+            <span class="hash-badge">✓ Valid</span>
+          </div>
+        </div>
+        <div class="ref-status">
+          <span class="status-chip verified">✓ Verified</span>
+          <div class="ref-score">9.5</div>
+          <div class="ref-score-label">Trust Score</div>
+        </div>
+      </div>
+
+      <div class="reference-card">
+        <div class="ref-avatar" style="background:linear-gradient(135deg,#2a5a30,#22c55e)">R</div>
+        <div>
+          <div class="ref-name">Riverside School District</div>
+          <div class="ref-project">Elementary School Renovation — Sacramento, CA — $4.2M</div>
+          <div class="ref-type-row">
+            <span class="ref-type doc">📋 Signed Satisfaction Form</span>
+            <span class="ref-date">Uploaded Feb 14, 2025</span>
+          </div>
+          <div class="hash-display">
+            <span class="hash-label">SHA-256</span>
+            <span class="hash-value">c9e2f6a0b4d8e1f5a9b3c7d1e5f9a3b7c1d5e9f3a7b1c5d9e3f7a1b5c9d3e7f1</span>
+            <span class="hash-badge">✓ Valid</span>
+          </div>
+        </div>
+        <div class="ref-status">
+          <span class="status-chip verified">✓ Verified</span>
+          <div class="ref-score">9.9</div>
+          <div class="ref-score-label">Trust Score</div>
+        </div>
+      </div>
+
+      <div class="reference-card">
+        <div class="ref-avatar" style="background:linear-gradient(135deg,#4a1a6b,#8b5cf6)">N</div>
+        <div>
+          <div class="ref-name">NorCal Industrial Group</div>
+          <div class="ref-project">Warehouse Expansion — Fresno, CA — $1.8M</div>
+          <div class="ref-type-row">
+            <span class="ref-type video">📹 Video Testimonial</span>
+            <span class="ref-date">Uploaded Apr 02, 2025</span>
+          </div>
+          <div class="hash-display">
+            <span class="hash-label">SHA-256</span>
+            <span class="hash-value">d1f4a8b2c6e0f4a8b2c6e0f4a8b2c6e0f4a8b2c6e0f4a8b2c6e0f4a8b2c6e0f4</span>
+            <span class="hash-badge" style="background:rgba(201,168,76,0.1);color:var(--gold);border-color:rgba(201,168,76,0.2)">⏳ Pending</span>
+          </div>
+        </div>
+        <div class="ref-status">
+          <span class="status-chip pending">⏳ Pending</span>
+          <div class="ref-score" style="color:var(--muted)">—</div>
+          <div class="ref-score-label">Awaiting verify</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Upload panel -->
+    <div class="upload-panel">
+      <div class="upload-header">
+        <div class="upload-title">Submit a Reference</div>
+        <div class="upload-sub">For previous clients only</div>
+      </div>
+      <div class="upload-body">
+
+        <div class="upload-step">
+          <div class="step-num-circle">1</div>
+          <div class="step-content">
+            <div class="step-title">Verify Identity</div>
+            <div class="step-desc">
+              Client receives a unique invite link sent to the
+              email address on the original contract.
+            </div>
+          </div>
+        </div>
+
+        <div class="upload-step">
+          <div class="step-num-circle">2</div>
+          <div class="step-content">
+            <div class="step-title">Upload Document or Video</div>
+            <div class="step-desc">
+              Accepted: MP4 (≤500MB), PDF, PNG.
+              Max 3 references per contractor.
+            </div>
+            <div class="drop-zone">
+              <div class="drop-icon">🔒</div>
+              <div class="drop-text">Drop file here or click to select</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="upload-step">
+          <div class="step-num-circle">3</div>
+          <div class="step-content">
+            <div class="step-title">Cryptographic Seal</div>
+            <div class="step-desc">
+              SHA-256 hash computed on upload. Stored in DB.
+              Any file modification invalidates the hash.
+            </div>
+            <div class="code-snip" id="live-hash">
+              Computing hash…
+            </div>
+          </div>
+        </div>
+
+        <button class="btn-upload">🔐 Submit to Lockbox</button>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Crypto explainer -->
+  <h3 style="font-family:var(--serif); font-size:20px; margin-bottom:20px; color:var(--chalk)">
+    How Cryptographic Verification Works
+  </h3>
+  <div class="crypto-explainer fade-up">
+    <div class="crypto-step">
+      <div class="crypto-step-icon">📤</div>
+      <div class="crypto-step-title">Client Uploads File</div>
+      <div class="crypto-step-desc">
+        File is streamed to the server via a presigned URL.
+        The raw bytes are never stored unprocessed.
+      </div>
+      <div class="code-snip">file = request.file<br>data = await file.read()</div>
+    </div>
+    <div class="crypto-step">
+      <div class="crypto-step-icon">🔢</div>
+      <div class="crypto-step-title">SHA-256 Hash Computed</div>
+      <div class="crypto-step-desc">
+        Python's <code>hashlib</code> computes a unique
+        64-character fingerprint of the file contents.
+      </div>
+      <div class="code-snip">import hashlib<br>h = hashlib.sha256(data)<br>digest = h.hexdigest()</div>
+    </div>
+    <div class="crypto-step">
+      <div class="crypto-step-icon">🗄️</div>
+      <div class="crypto-step-title">Hash Stored in DB</div>
+      <div class="crypto-step-desc">
+        The hex digest is stored alongside the R2 storage key.
+        The original file goes to encrypted cold storage.
+      </div>
+      <div class="code-snip">INSERT INTO lockbox<br>(file_key, sha256_hash,<br> uploaded_at, client_id)</div>
+    </div>
+    <div class="crypto-step">
+      <div class="crypto-step-icon">✅</div>
+      <div class="crypto-step-title">Verification on Demand</div>
+      <div class="crypto-step-desc">
+        Any viewer can re-download the file, recompute
+        its hash, and confirm it matches the stored digest.
+      </div>
+      <div class="code-snip">new_hash == stored_hash<br>→ File is authentic ✓<br>→ No tampering detected</div>
+    </div>
+  </div>
+
+  <!-- Backend spec -->
+  <div class="spec-grid fade-up" style="margin-top:24px">
+    <div class="spec-card">
+      <div class="spec-card-label">Database Table</div>
+      <div class="spec-card-title">reference_lockbox</div>
+      <div class="spec-list">
+        <div class="spec-item">id UUID PK</div>
+        <div class="spec-item">contractor_profile_id FK</div>
+        <div class="spec-item">client_user_id FK (invite-only)</div>
+        <div class="spec-item">file_storage_key TEXT</div>
+        <div class="spec-item">sha256_hash CHAR(64) NOT NULL</div>
+        <div class="spec-item">file_type ENUM (video|certificate|document)</div>
+        <div class="spec-item">verified_status ENUM</div>
+        <div class="spec-item">trust_score NUMERIC(4,2)</div>
+        <div class="spec-item">uploaded_at TIMESTAMPTZ</div>
+      </div>
+    </div>
+    <div class="spec-card">
+      <div class="spec-card-label">FastAPI Route</div>
+      <div class="spec-card-title">Upload Endpoint</div>
+      <div class="spec-list">
+        <div class="spec-item">POST /api/lockbox/{contractor_id}/upload</div>
+        <div class="spec-item">Auth: invite_token (single-use JWT)</div>
+        <div class="spec-item">Stream file → compute SHA-256 in chunks</div>
+        <div class="spec-item">Store to R2 with SSE-C encryption</div>
+        <div class="spec-item">Enqueue Celery: admin_review_lockbox task</div>
+        <div class="spec-item">GET /api/lockbox/{id}/verify → hash check</div>
+      </div>
+    </div>
+    <div class="spec-card">
+      <div class="spec-card-label">Security Model</div>
+      <div class="spec-card-title">Anti-Fake Measures</div>
+      <div class="spec-list">
+        <div class="spec-item">Invite tokens expire in 7 days (single-use)</div>
+        <div class="spec-item">Email must match original contract on file</div>
+        <div class="spec-item">Video: facial liveness check (optional)</div>
+        <div class="spec-item">PDF: digital signature validation</div>
+        <div class="spec-item">AI scan for deepfake video detection</div>
+        <div class="spec-item">Admin manual review before publishing</div>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<!-- ══ FOOTER BANNER ══ -->
+<div class="footer-banner fade-up">
+  <h2>Ready to Build <em>Real</em> Trust?</h2>
+  <p>These three features are the blueprint for a contractor reputation
+     system that nobody can game.</p>
+  <button class="btn-primary" onclick="alert('Coming soon to BuildTrust!')">
+    Request Early Access →
+  </button>
+</div>
+
+<script>
+/* ── Scroll-to ── */
+function scrollTo(id) {
+  document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+/* ── Intersection Observer for fade-up ── */
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.08 });
+
+document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+/* ── Phase data ── */
+const phases = [
+  { name: 'Site Preparation',    pct: 100, color: 'var(--gold)',   photos: 4, dates: 'Day 01 — Day 07' },
+  { name: 'Foundation Work',     pct: 100, color: 'var(--teal)',   photos: 4, dates: 'Day 12 — Day 25' },
+  { name: 'Structural Framing',  pct: 100, color: 'var(--cobalt)', photos: 4, dates: 'Day 30 — Day 50' },
+  { name: 'Electrical Rough-in', pct: 100, color: 'var(--amber)',  photos: 4, dates: 'Day 58 — Day 70' },
+  { name: 'Interior Finish',     pct:  85, color: 'var(--green)',  photos: 4, dates: 'Day 80 — Day 108' },
+];
+
+let currentPhase = 0;
+let currentView  = 'gallery';
+
+function setPhase(idx) {
+  currentPhase = idx;
+
+  /* tabs */
+  document.querySelectorAll('.phase-tab').forEach((t, i) => {
+    t.classList.toggle('active', i === idx);
+  });
+
+  /* photo walls */
+  document.querySelectorAll('.photo-wall').forEach((w, i) => {
+    w.classList.toggle('active', i === idx);
+  });
+
+  /* status bar */
+  const p = phases[idx];
+  document.getElementById('phase-name').textContent  = p.name;
+  document.getElementById('phase-pct').textContent   = p.pct + '%';
+  document.getElementById('phase-photos').textContent = p.photos + ' photos';
+  document.getElementById('phase-dates').textContent  = p.dates;
+
+  const fill = document.getElementById('phase-fill');
+  fill.style.width      = p.pct + '%';
+  fill.style.background = p.color;
+}
+
+function setView(view, btn) {
+  currentView = view;
+  document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+
+  const gallery  = document.getElementById('gallery-view');
+  const panorama = document.getElementById('panorama-view');
+
+  if (view === 'gallery') {
+    gallery.style.display  = 'flex';
+    panorama.classList.remove('active');
+  } else {
+    gallery.style.display  = 'none';
+    panorama.classList.add('active');
+  }
+}
+
+/* ── 360° drag pan ── */
+let isDragging = false;
+let startX = 0;
+let offsetX = 0;
+let currentX = 0;
+const STRIP_WIDTH = 340 * 4;
+
+const panoStrip = document.getElementById('pano-strip');
+const panoView  = document.getElementById('panorama-view');
+
+panoView.addEventListener('mousedown', (e) => {
+  isDragging = true;
+  startX = e.clientX - offsetX;
+  panoView.style.cursor = 'grabbing';
+});
+
+document.addEventListener('mouseup', () => {
+  isDragging = false;
+  panoView.style.cursor = 'grab';
+});
+
+document.addEventListener('mousemove', (e) => {
+  if (!isDragging) return;
+  offsetX = e.clientX - startX;
+  const maxOff = 0;
+  const minOff = -(STRIP_WIDTH - panoView.clientWidth);
+  offsetX = Math.max(minOff, Math.min(maxOff, offsetX));
+  panoStrip.style.transform = 'translateX(' + offsetX + 'px)';
+});
+
+/* Touch */
+panoView.addEventListener('touchstart', (e) => {
+  startX = e.touches[0].clientX - offsetX;
+});
+panoView.addEventListener('touchmove', (e) => {
+  e.preventDefault();
+  offsetX = e.touches[0].clientX - startX;
+  const minOff = -(STRIP_WIDTH - panoView.clientWidth);
+  offsetX = Math.max(minOff, Math.min(0, offsetX));
+  panoStrip.style.transform = 'translateX(' + offsetX + 'px)';
+}, { passive: false });
+
+/* ── Live hash simulation ── */
+const chars = '0123456789abcdef';
+function randomHash() {
+  return Array.from({ length: 64 }, () => chars[Math.floor(Math.random() * 16)]).join('');
+}
+
+const hashEl = document.getElementById('live-hash');
+let hashInterval = null;
+
+document.querySelector('.drop-zone').addEventListener('click', () => {
+  if (hashInterval) return;
+  hashEl.textContent = 'Computing…';
+  let count = 0;
+  hashInterval = setInterval(() => {
+    if (count < 12) {
+      hashEl.textContent = randomHash();
+      count++;
+    } else {
+      clearInterval(hashInterval);
+      hashInterval = null;
+      const finalHash = randomHash();
+      hashEl.textContent = finalHash;
+      hashEl.style.color = 'var(--green)';
+      setTimeout(() => { hashEl.style.color = ''; }, 3000);
+    }
+  }, 80);
+});
+
+/* ── Nav tab sync on scroll ── */
+const sections = ['badges', 'portfolio', 'lockbox'];
+const navTabs  = document.querySelectorAll('.nav-tab');
+
+const secObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const idx = sections.indexOf(e.target.id);
+      if (idx >= 0) {
+        navTabs.forEach((t, i) => t.classList.toggle('active', i === idx));
+      }
+    }
+  });
+}, { rootMargin: '-30% 0px -50% 0px' });
+
+sections.forEach(id => {
+  const el = document.getElementById(id);
+  if (el) secObserver.observe(el);
+});
+</script>
+
+</body>
+</html>

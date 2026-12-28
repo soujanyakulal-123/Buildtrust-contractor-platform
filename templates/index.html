@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ page_title }}</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+  {% include "partials/_nav.html" %}
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-eyebrow">Verified · Trusted · Proven</div>
+      <h1 class="hero-title">
+        Find Construction<br>
+        <span class="hero-highlight">Contractors You Trust</span>
+      </h1>
+      <p class="hero-desc">
+        Every badge is verified. Every review is real.
+        No fake portfolios — just proof of work.
+      </p>
+      <div class="hero-buttons">
+        <a href="/contractors" class="btn-primary">Browse Contractors</a>
+        <a href="/signup" class="btn-outline">Join as Contractor</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats Section -->
+  <section class="stats-section">
+    <div class="stats-inner">
+      <div class="stat-item">
+        <span class="stat-num">{{ total_contractors }}+</span>
+        <span class="stat-lbl">Verified Contractors</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">98%</span>
+        <span class="stat-lbl">Badge Accuracy</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">{{ total_users }}+</span>
+        <span class="stat-lbl">Registered Users</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">47</span>
+        <span class="stat-lbl">States Covered</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured Contractors -->
+  <section class="featured-section">
+    <div class="page-container">
+      <h2 class="section-title">Top Rated Contractors</h2>
+      <p class="section-sub">Handpicked based on ratings and verified badges</p>
+
+      <div class="contractor-grid">
+        {% for c in featured_contractors %}
+        <div class="contractor-card">
+          <div class="card-header">
+            <div class="avatar">{{ c['business_name'][0] }}</div>
+            <div>
+              <h3 class="contractor-name">{{ c['business_name'] }}</h3>
+              <span class="specialty-tag">{{ c['specialty'] }}</span>
+            </div>
+            {% if c['is_verified'] %}
+              <span class="verified-badge">✓ Verified</span>
+            {% endif %}
+          </div>
+
+          <div class="card-stats">
+            <div class="stat">
+              <span class="stat-value">{{ c['avg_rating'] }}</span>
+              <span class="stat-label">Rating</span>
+            </div>
+            <div class="stat">
+              <span class="stat-value">{{ c['review_count'] }}</span>
+              <span class="stat-label">Reviews</span>
+            </div>
+            <div class="stat">
+              <span class="stat-value">{{ c['years_experience'] }}</span>
+              <span class="stat-label">Yrs Exp</span>
+            </div>
+            <div class="stat">
+              <span class="stat-value">{{ c['safety_badge_level'] }}/5</span>
+              <span class="stat-label">Safety</span>
+            </div>
+          </div>
+
+          <a href="/contractors/{{ c['id'] }}" class="btn-view">
+            View Profile →
+          </a>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div style="text-align:center; margin-top:32px">
+        <a href="/contractors" class="btn-outline">
+          View All Contractors →
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <section class="how-section">
+    <div class="page-container">
+      <h2 class="section-title">How BuildTrust Works</h2>
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-num">01</div>
+          <h3 class="step-title">Create Profile</h3>
+          <p class="step-desc">
+            Register your business and upload
+            your license documents.
+          </p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">02</div>
+          <h3 class="step-title">Get Verified</h3>
+          <p class="step-desc">
+            We check your license with state
+            authorities within 24 hours.
+          </p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">03</div>
+          <h3 class="step-title">Earn Badges</h3>
+          <p class="step-desc">
+            Collect safety badges and showcase
+            your real project portfolio.
+          </p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">04</div>
+          <h3 class="step-title">Win Projects</h3>
+          <p class="step-desc">
+            Verified profiles rank
+            attract more clients.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <span class="nav-brand">BuildTrust</span>
+      <p class="footer-copy">
+        © 2025 BuildTrust. All rights reserved.
+      </p>
+      <div class="nav-links">
+        <a href="/contractors">Find Contractors</a>
+        <a href="/login">Login</a>
+        <a href="/signup">Sign Up</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

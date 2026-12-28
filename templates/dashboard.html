@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ page_title }}</title>
+  <link rel="stylesheet" href="/static/css/style.css?v=2">
+</head>
+<body>
+
+ {% include "partials/_nav.html" %}
+
+  <div class="dashboard-layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-title">Admin Panel</div>
+      <nav class="sidebar-nav">
+        <a href="/dashboard"     class="sidebar-link active">📊 Overview</a>
+        <a href="/contractors"   class="sidebar-link">👷 Contractors</a>
+        <a href="/docs"          class="sidebar-link">📄 API Docs</a>
+        <a href="/"              class="sidebar-link">🏠 Homepage</a>
+        <a href="/badges" class="sidebar-link">🏅Badges</a>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="dashboard-main">
+
+      <h1 class="dash-title">Dashboard Overview</h1>
+      <p class="dash-sub">Welcome back! Here's what's happening on BuildTrust.</p>
+
+      <!-- Stats Cards -->
+      <div class="dash-stats">
+        <div class="dash-stat-card">
+          <div class="dash-stat-num">{{ total_contractors }}</div>
+          <div class="dash-stat-label">Total Contractors</div>
+        </div>
+        <div class="dash-stat-card">
+          <div class="dash-stat-num">{{ total_verified }}</div>
+          <div class="dash-stat-label">Verified</div>
+        </div>
+        <div class="dash-stat-card">
+          <div class="dash-stat-num">{{ total_users }}</div>
+          <div class="dash-stat-label">Registered Users</div>
+        </div>
+        <div class="dash-stat-card">
+          <div class="dash-stat-num">
+            {{ total_contractors - total_verified }}
+          </div>
+          <div class="dash-stat-label">Pending Verification</div>
+        </div>
+      </div>
+
+      <!-- Contractors Table -->
+      <div class="dash-table-card">
+        <div class="dash-table-header">
+          <h2 class="dash-table-title">All Contractors</h2>
+          <span class="dash-table-count">{{ total_contractors }} total</span>
+        </div>
+
+        <table class="dash-table">
+          <thead>
+            <tr>
+              <th>Business Name</th>
+              <th>Specialty</th>
+              <th>Rating</th>
+              <th>Reviews</th>
+              <th>Experience</th>
+              <th>Safety</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for c in contractors %}
+            <tr>
+              <td>
+                <div class="table-name">
+                  <div class="table-avatar">{{ c['business_name'][0] }}</div>
+                  {{ c['business_name'] }}
+                </div>
+              </td>
+              <td>
+                <span class="specialty-tag">{{ c['specialty'] }}</span>
+              </td>
+              <td class="gold">{{ c['avg_rating'] }} ★</td>
+              <td>{{ c['review_count'] }}</td>
+              <td>{{ c['years_experience'] }} yrs</td>
+              <td>{{ c['safety_badge_level'] }}/5</td>
+              <td>
+                {% if c['is_verified'] %}
+                  <span class="verified-badge">✓ Verified</span>
+                {% else %}
+                  <span class="unverified-badge">⏳ Pending</span>
+                {% endif %}
+              </td>
+              <td>
+                <a href="/contractors/{{ c['id'] }}"
+                   class="table-action">View →</a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+    </main>
+  </div>
+
+</body>
+</html>

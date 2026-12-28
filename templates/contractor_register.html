@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ page_title }}</title>
+  <link rel="stylesheet" href="/static/css/style.css?v=3">
+</head>
+<body>
+
+  {% include "partials/_nav.html" %}
+
+  <div class="page-container" style="max-width:680px; padding-top:48px">
+
+    <h1 class="page-title" style="padding-top:0">
+      Register as Contractor
+    </h1>
+    <p class="page-subtitle">
+      Create your verified contractor profile on BuildTrust
+    </p>
+
+    {% if error %}
+      <div class="error-msg">{{ error }}</div>
+    {% endif %}
+
+    {% if success %}
+      <div class="success-msg">{{ success }}</div>
+    {% endif %}
+
+    <form method="POST" action="/api/contractor-register"
+          enctype="multipart/form-data">
+
+      <!-- ── Business Info ──────────────────────────────── -->
+      <div class="form-section">
+        <div class="form-section-title">Business Information</div>
+
+        <div class="field-group">
+          <label for="business_name">BUSINESS NAME *</label>
+          <input type="text" id="business_name"
+                 name="business_name"
+                 placeholder="e.g. Apex Builders Pvt Ltd"
+                 required>
+        </div>
+        <div class="field-group">
+  <label for="owner_name">OWNER / PROPRIETOR NAME *</label>
+  <input type="text" id="owner_name"
+         name="owner_name"
+         placeholder="e.g. Rajesh Kumar"
+         required>
+</div>
+
+        <div class="field-row-2">
+          <div class="field-group">
+            <label for="specialty">SPECIALTY *</label>
+            <select id="specialty" name="specialty" required>
+              <option value="" disabled selected>Select…</option>
+              <option value="Commercial">Commercial</option>
+              <option value="Residential">Residential</option>
+              <option value="Industrial">Industrial</option>
+              <option value="Infrastructure">Infrastructure</option>
+              <option value="Roofing">Roofing</option>
+              <option value="Electrical">Electrical</option>
+              <option value="Plumbing">Plumbing</option>
+              <option value="Renovation">Renovation</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="years_experience">YEARS EXPERIENCE *</label>
+            <input type="number" id="years_experience"
+                   name="years_experience"
+                   placeholder="e.g. 10"
+                   min="0" max="99" required>
+          </div>
+        </div>
+
+        <!-- FIX: Added employees field -->
+        <div class="field-row-2">
+          <div class="field-group">
+            <label for="employees">NUMBER OF EMPLOYEES</label>
+            <input type="number" id="employees"
+                   name="employees"
+                   placeholder="e.g. 45"
+                   min="0" max="9999">
+          </div>
+
+          <div class="field-group">
+            <label for="safety_badge_level">SAFETY BADGE LEVEL</label>
+            <select id="safety_badge_level" name="safety_badge_level">
+              <option value="0">Level 0 — None</option>
+              <option value="1">Level 1 — Basic</option>
+              <option value="2">Level 2 — Standard</option>
+              <option value="3">Level 3 — Good</option>
+              <option value="4">Level 4 — Advanced</option>
+              <option value="5">Level 5 — Excellent</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="bio">BIO / DESCRIPTION</label>
+          <textarea id="bio" name="bio" rows="3"
+                    placeholder="Describe your business, expertise and services…"
+                    class="review-textarea"></textarea>
+        </div>
+      </div>
+
+      <!-- ── Contact Info ───────────────────────────────── -->
+      <!-- FIX: removed stray 'o', fixed typo "Cntact" → "Contact" -->
+      <div class="form-section">
+        <div class="form-section-title">Contact Information</div>
+
+        <div class="field-row-2">
+          <div class="field-group">
+            <label for="phone">PHONE NUMBER</label>
+            <input type="tel" id="phone" name="phone"
+                   placeholder="+91 9876543210">
+          </div>
+
+          <div class="field-group">
+            <label for="website">WEBSITE</label>
+            <input type="text" id="website" name="website"
+                   placeholder="e.g. www.yourcompany.com">
+          </div>
+        </div>
+
+        <!-- FIX: city + state in their own row, properly closed -->
+        <div class="field-row-2">
+          <div class="field-group">
+            <label for="city">CITY</label>
+            <input type="text" id="city" name="city"
+                   placeholder="e.g. Bengaluru">
+          </div>
+
+          <div class="field-group">
+            <label for="state">STATE</label>
+            <select id="state" name="state">
+              <option value="" disabled selected>Select state…</option>
+              <option value="Andhra Pradesh">Andhra Pradesh</option>
+              <option value="Delhi">Delhi</option>
+              <option value="Goa">Goa</option>
+              <option value="Gujarat">Gujarat</option>
+              <option value="Haryana">Haryana</option>
+              <option value="Karnataka">Karnataka</option>
+              <option value="Kerala">Kerala</option>
+              <option value="Madhya Pradesh">Madhya Pradesh</option>
+              <option value="Maharashtra">Maharashtra</option>
+              <option value="Punjab">Punjab</option>
+              <option value="Rajasthan">Rajasthan</option>
+              <option value="Tamil Nadu">Tamil Nadu</option>
+              <option value="Telangana">Telangana</option>
+              <option value="Uttar Pradesh">Uttar Pradesh</option>
+              <option value="West Bengal">West Bengal</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="location">FULL LOCATION</label>
+          <input type="text" id="location" name="location"
+                 placeholder="e.g. Bengaluru, Karnataka"
+                 id="location-full">
+          <div style="font-size:11px; color:#5a6478; margin-top:4px">
+            Auto-filled from city + state, or enter manually
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ── Project Budget Range ───────────────────────── -->
+      <div class="form-section">
+        <div class="form-section-title">💰 Project Budget Range</div>
+        <p style="color:#5a6478; font-size:13px; margin-bottom:16px">
+          Set the minimum and maximum project budget you accept.
+          This helps clients find contractors within their budget.
+        </p>
+
+        <div class="field-row-2">
+          <div class="field-group">
+            <label class="form-label">MINIMUM BUDGET (₹ Lakhs)</label>
+            <input type="number" name="min_budget_lakhs"
+                   class="form-input"
+                   placeholder="e.g. 10"
+                   min="0" step="1">
+            <div style="font-size:11px; color:#5a6478; margin-top:4px">
+              Smallest project you will take
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="form-label">MAXIMUM BUDGET (₹ Lakhs)</label>
+            <input type="number" name="max_budget_lakhs"
+                   class="form-input"
+                   placeholder="e.g. 500"
+                   min="0" step="1">
+            <div style="font-size:11px; color:#5a6478; margin-top:4px">
+              Largest project you handle
+            </div>
+          </div>
+        </div>
+
+        <!-- Visual budget range display -->
+        <div style="background:rgba(0,0,0,0.2); border-radius:6px;
+                    padding:14px; border:1px solid rgba(255,255,255,0.06);
+                    margin-top:8px">
+          <div style="font-family:monospace; font-size:10px; color:#5a6478;
+                      letter-spacing:1px; text-transform:uppercase; margin-bottom:10px">
+            Budget Range Preview
+          </div>
+          <div style="display:flex; align-items:center; gap:10px">
+            <span style="font-family:monospace; font-size:12px; color:#c49b3a"
+                  id="min-preview">₹0</span>
+            <div style="flex:1; height:4px; background:rgba(255,255,255,0.06);
+                        border-radius:2px; position:relative">
+              <div id="budget-bar"
+                   style="position:absolute; left:0; right:0; top:0; bottom:0;
+                          background:linear-gradient(to right,#c49b3a,#e8bf6a);
+                          border-radius:2px; width:100%">
+              </div>
+            </div>
+            <span style="font-family:monospace; font-size:12px; color:#c49b3a"
+                  id="max-preview">₹∞</span>
+          </div>
+          <div style="font-size:11px; color:#5a6478; margin-top:8px">
+            Clients searching within this range will find your profile
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Licence & Verification ─────────────────────── -->
+      <div class="form-section">
+        <div class="form-section-title">📋 Licence & Verification</div>
+
+        <div class="field-row-2">
+          <div class="field-group">
+            <label class="form-label">LICENCE NUMBER</label>
+            <input type="text" name="license_number"
+                   class="form-input"
+                   placeholder="e.g. KA-PWD-AA-2017-000987">
+          </div>
+          <div class="field-group">
+            <label class="form-label">LICENCE CLASS</label>
+            <select name="license_class" class="form-select">
+              <option value="">Select class…</option>
+              <option value="Class AA">Class AA — Large infrastructure</option>
+              <option value="Class A">Class A  — High-value projects</option>
+              <option value="Class B">Class B  — Medium-sized works</option>
+              <option value="Class C">Class C  — Small projects</option>
+              <option value="Class D">Class D  — Minor civil works</option>
+              <option value="Class I">Class I  — Special category</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-row-2">
+          <div class="field-group">
+            <label class="form-label">ISSUING AUTHORITY</label>
+            <select name="license_authority" class="form-select">
+              <option value="">Select authority…</option>
+              <option value="Karnataka PWD">Karnataka PWD</option>
+              <option value="Maharashtra PWD">Maharashtra PWD</option>
+              <option value="Tamil Nadu PWD">Tamil Nadu PWD</option>
+              <option value="Kerala PWD">Kerala PWD</option>
+              <option value="Telangana PWD">Telangana PWD</option>
+              <option value="Gujarat Roads and Buildings">Gujarat R&B</option>
+              <option value="CPWD Delhi">CPWD Delhi</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="form-label">LICENCE EXPIRY DATE</label>
+            <input type="date" name="license_expiry"
+                   class="form-input">
+          </div>
+        </div>
+
+        <div class="field-row-2">
+          <div class="field-group">
+            <label class="form-label">GST NUMBER</label>
+            <input type="text" name="gst_number"
+                   class="form-input"
+                   placeholder="e.g. 29ABCDE1234F1Z5">
+          </div>
+          <div class="field-group">
+            <label class="form-label">PAN NUMBER</label>
+            <input type="text" name="pan_number"
+                   class="form-input"
+                   placeholder="e.g. ABCDE1234F">
+          </div>
+        </div>
+
+        <!-- Licence document upload -->
+        <div class="field-group">
+          <label class="form-label">
+            UPLOAD LICENCE DOCUMENT
+            <span style="color:#5a6478; font-size:10px;
+                         text-transform:none; letter-spacing:0">
+              (PDF or image — shown only to admin)
+            </span>
+          </label>
+          <div class="photo-upload-area"
+               onclick="document.getElementById('lic-file').click()">
+            <input type="file" id="lic-file" name="license_document"
+                   accept=".pdf,.jpg,.jpeg,.png" style="display:none"
+                   onchange="showFileName(this)">
+            <div class="upload-icon">📄</div>
+            <div class="upload-text" id="lic-label">
+              Click to upload licence PDF or image
+            </div>
+            <div class="upload-subtext">PDF, JPG or PNG — max 5MB</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Project Photos ─────────────────────────────── -->
+      <div class="form-section">
+        <div class="form-section-title">Project Photos</div>
+        <p style="color:#6b7590; font-size:13px; margin-bottom:16px">
+          Upload up to 5 photos of your past projects.
+          Accepted: JPG, PNG (max 2MB each)
+        </p>
+
+        <div class="field-group">
+          <label for="photo-input">UPLOAD PHOTOS</label>
+          <div class="photo-upload-area">
+            <input type="file" id="photo-input"
+                   name="photos" multiple
+                   accept="image/jpeg,image/png"
+                   class="photo-input-hidden">
+            <label for="photo-input" class="photo-upload-label">
+              <span class="upload-icon">📁</span>
+              <span>Click to select photos</span>
+              <span style="font-size:11px; color:#3a4155">
+                JPG, PNG up to 2MB each
+              </span>
+            </label>
+          </div>
+          <div id="photo-preview"
+               style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px">
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="photo_caption">PHOTO CAPTION (optional)</label>
+          <input type="text" id="photo_caption"
+                 name="photo_caption"
+                 placeholder="e.g. Downtown office renovation 2024">
+        </div>
+      </div>
+
+      <button type="submit" class="btn-primary"
+              style="width:100%; padding:16px; font-size:16px">
+        Create Contractor Profile →
+      </button>
+
+    </form>
+  </div>
+
+<script src="/static/js/app.js"></script>
+<script>
+  // ── Budget range live preview ──────────────────────────
+  var minInput = document.querySelector('input[name="min_budget_lakhs"]');
+  var maxInput = document.querySelector('input[name="max_budget_lakhs"]');
+  var minPrev  = document.getElementById('min-preview');
+  var maxPrev  = document.getElementById('max-preview');
+
+  function updateBudgetPreview() {
+    var min = parseFloat(minInput.value) || 0;
+    var max = parseFloat(maxInput.value) || 0;
+    minPrev.textContent = min > 0 ? '₹' + min + ' L' : '₹0';
+    maxPrev.textContent = max > 0 ? '₹' + max + ' L' : '₹∞';
+  }
+
+  if (minInput) minInput.addEventListener('input', updateBudgetPreview);
+  if (maxInput) maxInput.addEventListener('input', updateBudgetPreview);
+
+  // ── Auto-fill location from city + state ──────────────
+  var cityInput     = document.getElementById('city');
+  var stateSelect   = document.getElementById('state');
+  var locationInput = document.getElementById('location');
+
+  function updateLocation() {
+    var city  = cityInput.value.trim();
+    var state = stateSelect.value;
+    if (city && state) {
+      locationInput.value = city + ', ' + state;
+    } else if (city) {
+      locationInput.value = city;
+    } else if (state) {
+      locationInput.value = state;
+    }
+  }
+
+  if (cityInput)   cityInput.addEventListener('input',  updateLocation);
+  if (stateSelect) stateSelect.addEventListener('change', updateLocation);
+
+  // ── Show licence filename after selection ──────────────
+  function showFileName(input) {
+    var label = document.getElementById('lic-label');
+    if (input.files && input.files[0]) {
+      label.textContent = '✓ ' + input.files[0].name;
+    }
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ page_title }}</title>
+  <link rel="stylesheet" href="/static/css/style.css?v=5">
+</head>
+<body>
+  <nav class="navbar">
+    <a href="/" class="nav-brand">BuildTrust</a>
+    <div class="nav-links">
+      <span style="color:#e06c75; font-size:11px;
+                   letter-spacing:1px; text-transform:uppercase">
+        🛡️ Admin
+      </span>
+      <a href="/admin" style="color:#c8973a">Panel</a>
+      <a href="/search" class="nav-link">Search</a>
+      <a href="/logout" class="btn-outline"
+         style="padding:8px 16px; font-size:13px">Logout</a>
+    </div>
+  </nav>
+
+  <div class="dashboard-layout">
+    <aside class="sidebar">
+      <div class="sidebar-title">Admin Panel</div>
+      <nav class="sidebar-nav">
+        <a href="/admin"             class="sidebar-link">📊 Overview</a>
+        <a href="/admin/contractors" class="sidebar-link">👷 Contractors</a>
+        <a href="/admin/users"       class="sidebar-link">👥 Users</a>
+        <a href="/admin/reviews"     class="sidebar-link">⭐ Reviews</a>
+        <a href="/admin/messages"    class="sidebar-link">💬 Messages</a>
+        <a href="/admin/analytics"   class="sidebar-link">📈 Analytics</a>
+        <a href="/admin/badges"      class="sidebar-link ">🏅 Badges</a>
+        <a href="/admin/complaints" class="sidebar-link">⚑ Complaints</a>
+      </nav>
+    </aside>
+
+    <main class="dashboard-main">
+      <div style="display:flex; justify-content:space-between;
+                  align-items:center; margin-bottom:28px">
+        <div>
+          <h1 class="dash-title">Milestone Badges</h1>
+          <p class="dash-sub">Automated badge management</p>
+        </div>
+        <form method="POST" action="/admin/check-badges">
+          <button type="submit" class="btn-primary"
+                  style="padding:10px 20px; font-size:13px">
+            ⚡ Run Badge Check Now
+          </button>
+        </form>
+      </div>
+
+      <!-- Badge count summary -->
+      <div style="display:grid;
+                  grid-template-columns:repeat(auto-fill, minmax(200px, 1fr));
+                  gap:14px; margin-bottom:24px">
+        {% for bc in badge_counts %}
+        {% set defn = badge_defs.get(bc['badge_slug'], {}) %}
+        <div style="background:#171d2e; border:1px solid rgba(255,255,255,0.08);
+                    border-radius:8px; padding:18px;
+                    border-top:2px solid #c8973a">
+          <div style="font-size:24px; margin-bottom:8px">
+            {{ defn.get('icon', '🏅') }}
+          </div>
+          <div style="font-family:monospace; font-size:28px;
+                      color:#c8973a; line-height:1; margin-bottom:6px">
+            {{ bc['cnt'] }}
+          </div>
+          <div style="font-size:11px; color:#6b7590; line-height:1.4">
+            {{ defn.get('name', bc['badge_slug']) }}
+          </div>
+        </div>
+        {% endfor %}
+
+        {% if not badge_counts %}
+        <div style="grid-column:1/-1; text-align:center;
+                    padding:32px; color:#6b7590; font-style:italic">
+          No badges awarded yet. Click "Run Badge Check Now" to evaluate all contractors.
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- All awarded badges table -->
+      <div class="dash-table-card">
+        <div class="dash-table-header">
+          <h2 class="dash-table-title">🏅 All Active Badges</h2>
+          <span class="dash-table-count">{{ all_badges|length }} total</span>
+        </div>
+        <table class="dash-table">
+          <thead>
+            <tr>
+              <th>Badge</th>
+              <th>Contractor</th>
+              <th>Awarded</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for b in all_badges %}
+            <tr>
+              <td>
+                <div style="display:flex; align-items:center; gap:10px">
+                  <span style="font-size:20px">{{ b['badge_icon'] }}</span>
+                  <div>
+                    <div style="color:#e8e4dc; font-size:13px">
+                      {{ b['badge_name'] }}
+                    </div>
+                    <div style="font-family:monospace; font-size:9px;
+                                color:#6b7590; letter-spacing:0.5px">
+                      {{ b['badge_slug'] }}
+                    </div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <a href="/contractors/{{ b['contractor_id'] }}"
+                   style="color:#c8973a">
+                  {{ b['business_name'] }}
+                </a>
+              </td>
+              <td style="font-family:monospace; font-size:11px;
+                         color:#6b7590">
+                {{ b['awarded_at'][:10] }}
+              </td>
+              <td>
+                <form method="POST"
+                      action="/admin/check-badges/{{ b['contractor_id'] }}">
+                  <button type="submit" class="admin-action-btn">
+                    Re-check
+                  </button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+            {% if not all_badges %}
+            <tr>
+              <td colspan="4" style="text-align:center; color:#6b7590;
+                  font-style:italic; padding:32px">
+                No badges awarded yet.
+              </td>
+            </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+
+    </main>
+  </div>
+</body>
+</html>

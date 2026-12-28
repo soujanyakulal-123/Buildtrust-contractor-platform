@@ -1,0 +1,22 @@
+<nav class="navbar">
+  <a href="/" class="nav-brand">BuildTrust</a>
+  <div class="nav-links">
+    <a href="/contractors">Find Contractors</a>
+    <a href="/compare" class="nav-link">Compare</a>
+    {% if user %}
+      {% if user.role == 'admin' %}
+        <a href="/admin">🛡️Admin Panel</a>
+      {% elif user.role == 'contractor' %}
+        <a href="/contractor/dashboard">My Dashboard</a>
+      {% else %}
+        <a href="/client/dashboard">My Dashboard</a>
+      {% endif %}
+      <a href="/profile">{{ user.username }}</a>
+      <a href="/logout" class="btn-outline"
+         style="padding:7px 16px; font-size:13px">Logout</a>
+    {% else %}
+      <a href="/login">Login</a>
+      <a href="/signup">Sign Up</a>
+    {% endif %}
+  </div>
+</nav>

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ page_title }}</title>
+  <link rel="stylesheet" href="/static/css/style.css?v=4">
+</head>
+<body>
+
+ {% include "partials/_nav.html" %}
+  <div class="dashboard-layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-title">Admin Panel</div>
+      <nav class="sidebar-nav">
+        <a href="/admin"              class="sidebar-link active">📊 Overview</a>
+        <a href="/admin/contractors"  class="sidebar-link">👷 Contractors</a>
+        <a href="/admin/users"        class="sidebar-link">👥 Users</a>
+        <a href="/admin/reviews"      class="sidebar-link">⭐ Reviews</a>
+        <a href="/admin/messages"     class="sidebar-link">💬 Messages</a>
+        <a href="/"                   class="sidebar-link">🏠 Homepage</a>
+        <a href="/docs"               class="sidebar-link">📄 API Docs</a>
+        <a href="/admin/analytics" class="sidebar-link">📊 Analytics</a>
+        <a href="/admin/badges" class="sidebar-link">🏅Badges</a>
+        <a href="/admin/complaints" class="sidebar-link">⚑ Complaints</a>
+      </nav>
+    </aside>
+
+    <!-- Main -->
+    <main class="dashboard-main">
+      <h1 class="dash-title">Admin Overview</h1>
+      <p class="dash-sub">Full platform control and moderation.</p>
+
+      <!-- Stats -->
+      <div class="dash-stats" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr))">
+        <div class="dash-stat-card">
+          <div class="dash-stat-num">{{ total_users }}</div>
+          <div class="dash-stat-label">Total Users</div>
+        </div>
+        <div class="dash-stat-card">
+          <div class="dash-stat-num">{{ total_contractors }}</div>
+          <div class="dash-stat-label">Contractors</div>
+        </div>
+        <div class="dash-stat-card"
+             style="border-color:rgba(61,186,126,0.2)">
+          <div class="dash-stat-num" style="color:#3dba7e">
+            {{ total_verified }}
+          </div>
+          <div class="dash-stat-label">Verified</div>
+        </div>
+        <div class="dash-stat-card"
+             style="border-color:rgba(217,95,95,0.2)">
+          <div class="dash-stat-num" style="color:#e06c75">
+            {{ pending_contractors }}
+          </div>
+          <div class="dash-stat-label">Pending</div>
+        </div>
+        <div class="dash-stat-card">
+          <div class="dash-stat-num">{{ total_reviews }}</div>
+          <div class="dash-stat-label">Reviews</div>
+        </div>
+        <div class="dash-stat-card">
+          <div class="dash-stat-num">{{ total_messages }}</div>
+          <div class="dash-stat-label">Messages</div>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="dash-table-card" style="margin-bottom:24px">
+        <div class="dash-table-header">
+          <h2 class="dash-table-title">⚡ Quick Actions</h2>
+        </div>
+        <div style="padding:20px; display:flex; gap:12px; flex-wrap:wrap">
+          <a href="/admin/contractors" class="btn-primary"
+             style="font-size:13px; padding:10px 20px">
+            Manage Contractors
+          </a>
+          <a href="/admin/users" class="btn-outline"
+             style="font-size:13px; padding:10px 20px">
+            Manage Users
+          </a>
+          <a href="/admin/reviews" class="btn-outline"
+             style="font-size:13px; padding:10px 20px">
+            Moderate Reviews
+          </a>
+          <a href="/admin/messages" class="btn-outline"
+             style="font-size:13px; padding:10px 20px">
+            View Messages
+          </a>
+        </div>
+      </div>
+
+      <!-- Recent Users -->
+      <div class="dash-table-card" style="margin-bottom:24px">
+        <div class="dash-table-header">
+          <h2 class="dash-table-title">👥 Recent Users</h2>
+          <a href="/admin/users"
+             style="font-size:12px; color:#c8973a">View all →</a>
+        </div>
+        <table class="dash-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Joined</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for u in recent_users %}
+            <tr>
+              <td>{{ u['full_name'] }}</td>
+              <td style="color:#6b7590">{{ u['email'] }}</td>
+              <td>
+                <span class="admin-role-badge admin-role-{{ u['role'] }}">
+                  {{ u['role'] | upper }}
+                </span>
+              </td>
+              <td style="color:#6b7590; font-size:12px">
+                {{ u['created_at'][:10] }}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Recent Reviews -->
+      <div class="dash-table-card">
+        <div class="dash-table-header">
+          <h2 class="dash-table-title">⭐ Recent Reviews</h2>
+          <a href="/admin/reviews"
+             style="font-size:12px; color:#c8973a">View all →</a>
+        </div>
+        <table class="dash-table">
+          <thead>
+            <tr>
+              <th>Reviewer</th>
+              <th>Contractor</th>
+              <th>Rating</th>
+              <th>Review</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in recent_reviews %}
+            <tr>
+              <td>{{ r['full_name'] }}</td>
+              <td>
+                <a href="/contractors/{{ r['contractor_id'] }}"
+                   style="color:#c8973a">
+                  {{ r['business_name'] }}
+                </a>
+              </td>
+              <td class="gold">{{ r['rating'] }} ★</td>
+              <td style="color:#6b7590; max-width:200px">
+                {{ r['review_text'][:50] }}…
+              </td>
+              <td style="color:#6b7590; font-size:12px">
+                {{ r['created_at'][:10] }}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+    </main>
+  </div>
+
+</body>
+</html>

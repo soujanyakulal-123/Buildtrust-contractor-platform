@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ page_title }}</title>
+  <link rel="stylesheet" href="/static/css/style.css?v=5">
+</head>
+<body>
+{% include "partials/_nav.html" %}
+
+<div style="max-width:1100px; margin:0 auto; padding:36px 24px">
+
+  <!-- Header -->
+  <div style="margin-bottom:28px">
+    <div style="font-family:monospace; font-size:10px; letter-spacing:2px;
+                text-transform:uppercase; color:#5a6478; margin-bottom:8px">
+      Support Centre
+    </div>
+    <h1 style="font-family:serif; font-size:30px; margin-bottom:4px">
+      My Complaints
+    </h1>
+    <p style="color:#5a6478; font-style:italic">
+      Submit and track complaints about contractors
+    </p>
+  </div>
+
+  <!-- KPI row -->
+  <div style="display:grid; grid-template-columns:repeat(4,1fr);
+              gap:14px; margin-bottom:24px">
+    {% for label, val, color in [
+      ('Pending',       pending_count,       '#d97706'),
+      ('Investigating', investigating_count, '#20c4a8'),
+      ('Resolved',      resolved_count,      '#28a86e'),
+      ('Total Filed',   complaints|length,   '#c49b3a')
+    ] %}
+    <div style="background:#141a22; border:1px solid rgba(255,255,255,0.07);
+                border-radius:8px; padding:18px 20px;
+                border-top:2px solid {{ color }}">
+      <div style="font-family:monospace; font-size:9px; letter-spacing:1.5px;
+                  text-transform:uppercase; color:#5a6478; margin-bottom:10px">
+        {{ label }}
+      </div>
+      <div style="font-family:serif; font-size:36px; color:{{ color }};
+                  line-height:1; margin-bottom:5px">
+        {{ val }}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- New complaint form -->
+  <div style="background:#141a22; border:1px solid rgba(196,155,58,0.25);
+              border-radius:10px; padding:28px; margin-bottom:28px">
+
+    <div style="display:flex; align-items:center;
+                justify-content:space-between; margin-bottom:20px">
+      <h2 style="font-family:serif; font-size:20px; font-style:italic">
+        ⚑ Submit a Complaint
+      </h2>
+      <button onclick="toggleForm(this)"
+              style="background:none; border:1px solid rgba(255,255,255,0.07);
+                     color:#5a6478; padding:6px 14px; border-radius:5px;
+                     font-size:12px; cursor:pointer">
+        Hide ↑
+      </button>
+    </div>
+
+    <div id="complaint-form">
+      <form method="POST" action="/api/complaints/submit">
+
+        <div style="display:grid; grid-template-columns:1fr 1fr;
+                    gap:14px; margin-bottom:14px">
+          <div>
+            <label style="font-family:monospace; font-size:10px; letter-spacing:1.5px;
+                          text-transform:uppercase; color:#5a6478;
+                          display:block; margin-bottom:7px">
+              Contractor *
+            </label>
+            <select name="contractor_id" required
+                    style="width:100%; background:#0a0c0f;
+                           border:1px solid rgba(255,255,255,0.07);
+                           border-radius:6px; padding:10px 14px;
+                           color:#ece8e1; font-size:14px; outline:none">
+              <option value="">Select contractor…</option>
+              {% for c in all_contractors %}
+              <option value="{{ c['id'] }}">{{ c['business_name'] }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div>
+            <label style="font-family:monospace; font-size:10px; letter-spacing:1.5px;
+                          text-transform:uppercase; color:#5a6478;
+                          display:block; margin-bottom:7px">
+              Category *
+            </label>
+            <select name="category" required
+                    style="width:100%; background:#0a0c0f;
+                           border:1px solid rgba(255,255,255,0.07);
+                           border-radius:6px; padding:10px 14px;
+                           color:#ece8e1; font-size:14px; outline:none">
+              <option value="">Select category…</option>
+              <option>Work Quality Issue</option>
+              <option>Delayed Completion</option>
+              <option>Payment Dispute</option>
+              <option>Safety Violation</option>
+              <option>Fraud / Misrepresentation</option>
+              <option>Unprofessional Conduct</option>
+              <option>Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="margin-bottom:14px">
+          <label style="font-family:monospace; font-size:10px; letter-spacing:1.5px;
+                        text-transform:uppercase; color:#5a6478;
+                        display:block; margin-bottom:7px">
+            Subject *
+          </label>
+          <input type="text" name="subject" required
+                 placeholder="Brief description of your complaint…"
+                 style="width:100%; background:#0a0c0f;
+                        border:1px solid rgba(255,255,255,0.07);
+                        border-radius:6px; padding:10px 14px;
+                        color:#ece8e1; font-size:14px; outline:none;
+                        transition:border-color 0.2s"
+                 onfocus="this.style.borderColor='#c49b3a'"
+                 onblur="this.style.borderColor='rgba(255,255,255,0.07)'">
+        </div>
+
+        <!-- Severity -->
+        <div style="margin-bottom:16px">
+          <label style="font-family:monospace; font-size:10px; letter-spacing:1.5px;
+                        text-transform:uppercase; color:#5a6478;
+                        display:block; margin-bottom:10px">
+            Severity Level
+          </label>
+          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px">
+            {% for lvl, icon, color in [
+              ('low',   '🟢', '#28a86e'),
+              ('medium','🟡', '#d97706'),
+              ('high',  '🔴', '#d95555')
+            ] %}
+            <label style="border:2px solid rgba(255,255,255,0.07);
+                          border-radius:6px; padding:14px;
+                          text-align:center; cursor:pointer;
+                          transition:all 0.2s"
+                   id="sev-{{ lvl }}"
+                   onclick="setSev('{{ lvl }}','{{ color }}')">
+              <input type="radio" name="severity" value="{{ lvl }}"
+                     {% if lvl == 'low' %}checked{% endif %}
+                     style="display:none">
+              <div style="font-size:22px; margin-bottom:5px">{{ icon }}</div>
+              <div style="font-family:monospace; font-size:10px; letter-spacing:1px;
+                          text-transform:uppercase; color:#5a6478">
+                {{ lvl|capitalize }}
+              </div>
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div style="margin-bottom:20px">
+          <label style="font-family:monospace; font-size:10px; letter-spacing:1.5px;
+                        text-transform:uppercase; color:#5a6478;
+                        display:block; margin-bottom:7px">
+            Detailed Description *
+          </label>
+          <textarea name="description" required rows="4"
+                    placeholder="Describe what happened, when, and how it affected you. Include dates, amounts, or any relevant evidence…"
+                    style="width:100%; background:#0a0c0f;
+                           border:1px solid rgba(255,255,255,0.07);
+                           border-radius:6px; padding:10px 14px;
+                           color:#ece8e1; font-size:14px; outline:none;
+                           resize:vertical; line-height:1.6;
+                           transition:border-color 0.2s"
+                    onfocus="this.style.borderColor='#c49b3a'"
+                    onblur="this.style.borderColor='rgba(255,255,255,0.07)'"></textarea>
+        </div>
+
+        <div style="display:flex; gap:10px">
+          <button type="submit"
+                  style="background:#c49b3a; color:#0a0c0f; border:none;
+                         border-radius:6px; padding:11px 28px; font-size:13px;
+                         font-weight:600; cursor:pointer">
+            Submit Complaint →
+          </button>
+          <button type="reset"
+                  style="background:none; border:1px solid rgba(255,255,255,0.07);
+                         color:#5a6478; border-radius:6px; padding:11px 20px;
+                         font-size:13px; cursor:pointer">
+            Clear
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+  <!-- My complaints list -->
+  <div style="background:#141a22; border:1px solid rgba(255,255,255,0.07);
+              border-radius:10px; overflow:hidden">
+    <div style="padding:16px 20px; border-bottom:1px solid rgba(255,255,255,0.07);
+                display:flex; align-items:center; justify-content:space-between">
+      <span style="font-family:serif; font-size:16px; font-style:italic">
+        All My Complaints
+      </span>
+      <span style="font-family:monospace; font-size:10px; color:#5a6478">
+        {{ complaints|length }} total
+      </span>
+    </div>
+
+    {% if complaints %}
+      {% for c in complaints %}
+      <div style="padding:18px 20px;
+                  border-bottom:1px solid rgba(255,255,255,0.03);
+                  {% if not loop.last %}{% endif %}">
+
+        <div style="display:flex; align-items:flex-start;
+                    justify-content:space-between; gap:16px; flex-wrap:wrap">
+          <div style="flex:1; min-width:220px">
+
+            <!-- Subject + chips -->
+            <div style="display:flex; align-items:center; gap:10px;
+                        flex-wrap:wrap; margin-bottom:8px">
+              <h3 style="font-family:serif; font-size:16px; color:#ece8e1; margin:0">
+                {{ c['subject'] }}
+              </h3>
+
+              <!-- Status chip -->
+              <span style="font-family:monospace; font-size:9px; letter-spacing:1px;
+                           text-transform:uppercase; padding:3px 9px;
+                           border-radius:20px; border:1px solid;
+                           {% if c['status'] == 'pending' %}
+                             background:rgba(217,119,6,0.1);color:#d97706;border-color:rgba(217,119,6,0.25);
+                           {% elif c['status'] == 'investigating' %}
+                             background:rgba(32,196,168,0.1);color:#20c4a8;border-color:rgba(32,196,168,0.25);
+                           {% elif c['status'] == 'resolved' %}
+                             background:rgba(40,168,110,0.1);color:#28a86e;border-color:rgba(40,168,110,0.25);
+                           {% else %}
+                             background:rgba(90,100,120,0.1);color:#5a6478;border-color:rgba(90,100,120,0.25);
+                           {% endif %}">
+                {% if c['status'] == 'pending' %}⏳
+                {% elif c['status'] == 'investigating' %}🔍
+                {% elif c['status'] == 'resolved' %}✓
+                {% else %}—{% endif %}
+                {{ c['status']|capitalize }}
+              </span>
+
+              <!-- Severity chip -->
+              <span style="font-family:monospace; font-size:9px; letter-spacing:0.5px;
+                           text-transform:uppercase; padding:2px 8px;
+                           border-radius:3px;
+                           {% if c['severity'] == 'high' %}
+                             background:rgba(217,85,85,0.1);color:#d95555;
+                           {% elif c['severity'] == 'medium' %}
+                             background:rgba(217,119,6,0.1);color:#d97706;
+                           {% else %}
+                             background:rgba(40,168,110,0.1);color:#28a86e;
+                           {% endif %}">
+                {{ (c['severity'] or 'medium')|capitalize }}
+              </span>
+            </div>
+
+            <!-- Meta -->
+            <div style="font-size:12px; color:#5a6478; margin-bottom:8px;
+                        display:flex; gap:16px; flex-wrap:wrap">
+              <span>🏗 {{ c['business_name'] }}</span>
+              <span>📅 {{ c['created_at'][:10] }}</span>
+              <span>ID: #BT-{{ '%04d'|format(c['id']) }}</span>
+            </div>
+
+            <!-- Description -->
+            <p style="font-size:13px; color:rgba(236,232,225,0.6);
+                      line-height:1.65; margin-bottom:10px">
+              {{ c['description'][:200] }}{% if c['description']|length > 200 %}…{% endif %}
+            </p>
+
+            <!-- Admin response -->
+            {% if c['admin_response'] %}
+            <div style="background:rgba(40,168,110,0.06);
+                        border:1px solid rgba(40,168,110,0.2);
+                        border-radius:6px; padding:12px 14px; margin-top:10px">
+              <div style="font-family:monospace; font-size:9px;
+                          letter-spacing:1px; text-transform:uppercase;
+                          color:#28a86e; margin-bottom:6px">
+                🛡 Admin Response
+              </div>
+              <p style="font-size:13px; color:rgba(236,232,225,0.75); line-height:1.65; margin:0">
+                {{ c['admin_response'] }}
+              </p>
+              {% if c['resolved_at'] %}
+              <div style="font-family:monospace; font-size:10px;
+                          color:#5a6478; margin-top:8px">
+                Resolved on {{ c['resolved_at'][:10] }}
+              </div>
+              {% endif %}
+            </div>
+            {% else %}
+              {% if c['status'] == 'pending' %}
+              <div style="font-size:12px; color:#5a6478; font-style:italic">
+                ⏳ Awaiting admin review — expected within 2 working days
+              </div>
+              {% elif c['status'] == 'investigating' %}
+              <div style="font-size:12px; color:#20c4a8; font-style:italic">
+                🔍 Admin is currently investigating this complaint
+              </div>
+              {% endif %}
+            {% endif %}
+
+          </div>
+        </div>
+
+      </div>
+      {% endfor %}
+
+    {% else %}
+      <div style="text-align:center; padding:56px 24px">
+        <div style="font-size:44px; margin-bottom:14px">📋</div>
+        <h2 style="font-family:serif; font-size:20px; color:#ece8e1; margin-bottom:8px">
+          No Complaints Yet
+        </h2>
+        <p style="color:#5a6478; font-style:italic">
+          Use the form above to submit your first complaint.
+        </p>
+      </div>
+    {% endif %}
+
+  </div>
+</div>
+
+<script>
+function toggleForm(btn) {
+  var f = document.getElementById('complaint-form');
+  if (f.style.display === 'none') {
+    f.style.display = 'block'; btn.textContent = 'Hide ↑';
+  } else {
+    f.style.display = 'none'; btn.textContent = 'Show ↓';
+  }
+}
+
+// Severity selector
+document.addEventListener('DOMContentLoaded', function() {
+  setSev('low', '#28a86e');
+});
+
+function setSev(lvl, color) {
+  ['low','medium','high'].forEach(function(l) {
+    var el = document.getElementById('sev-' + l);
+    if (el) {
+      el.style.borderColor = 'rgba(255,255,255,0.07)';
+      el.style.background = 'transparent';
+    }
+  });
+  var sel = document.getElementById('sev-' + lvl);
+  if (sel) {
+    sel.style.borderColor = color;
+    sel.style.background = color.replace(')', ',0.08)').replace('rgb','rgba');
+    sel.querySelector('input[type=radio]').checked = true;
+  }
+}
+</script>
+</body>
+</html>

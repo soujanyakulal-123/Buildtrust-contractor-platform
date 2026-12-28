@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ page_title }}</title>
+  <link rel="stylesheet" href="/static/css/style.css?v=4">
+</head>
+<body>
+
+  {% include "partials/_nav.html" %}
+
+  <div class="dashboard-layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-title">Client Panel</div>
+      <nav class="sidebar-nav">
+        <a href="/client/dashboard" class="sidebar-link active">
+          🏠 Overview
+        </a>
+        <a href="/contractors" class="sidebar-link">
+          🔍 Find Contractors
+        </a>
+        <a href="/profile" class="sidebar-link">
+          👤 My Profile
+        </a>
+        <a href="/complaints" class="sidebar-link">⚑ Complaints</a>
+        <a href="/logout" class="sidebar-link">
+          🚪 Logout
+        </a>
+
+      </nav>
+    </aside>
+
+    <!-- Main -->
+    <main class="dashboard-main">
+      <h1 class="dash-title">Welcome back!</h1>
+      <p class="dash-sub">Here's your BuildTrust activity overview.</p>
+
+      <!-- Stats -->
+      <div class="dash-stats">
+        <div class="dash-stat-card">
+          <div class="dash-stat-num">{{ my_reviews|length }}</div>
+          <div class="dash-stat-label">Reviews Written</div>
+        </div>
+        <div class="dash-stat-card">
+          <div class="dash-stat-num">{{ my_messages|length }}</div>
+          <div class="dash-stat-label">Messages Sent</div>
+        </div>
+        <div class="dash-stat-card">
+          <div class="dash-stat-num">
+            {% if my_reviews %}
+              {{ (my_reviews|sum(attribute='rating') /
+                  my_reviews|length)|round(1) }}
+            {% else %}
+              —
+            {% endif %}
+          </div>
+          <div class="dash-stat-label">Avg Rating Given</div>
+        </div>
+      </div>
+
+      <!-- Recommended -->
+      <div class="dash-table-card" style="margin-bottom:24px">
+        <div class="dash-table-header">
+          <h2 class="dash-table-title">⭐ Recommended for You</h2>
+          <a href="/contractors"
+             style="font-size:12px; color:#c8973a">View all →</a>
+        </div>
+        <div style="padding:20px; display:grid;
+                    grid-template-columns:repeat(auto-fill, minmax(240px,1fr));
+                    gap:16px">
+          {% for c in recommended %}
+          <div class="contractor-card" style="margin:0">
+            <div class="card-header">
+              <div class="avatar">{{ c['business_name'][0] }}</div>
+              <div>
+                <div class="contractor-name">{{ c['business_name'] }}</div>
+                <span class="specialty-tag">{{ c['specialty'] }}</span>
+              </div>
+            </div>
+            <div style="display:flex; justify-content:space-between;
+                        padding:8px 0; border-top:1px solid rgba(255,255,255,0.06);
+                        font-size:13px">
+              <span style="color:#c8973a">{{ c['avg_rating'] }} ★</span>
+              <span style="color:#6b7590">{{ c['review_count'] }} reviews</span>
+            </div>
+            <a href="/contractors/{{ c['id'] }}"
+               class="btn-view" style="margin-top:8px">
+              View Profile →
+            </a>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- My Reviews -->
+      <div class="dash-table-card" style="margin-bottom:24px">
+        <div class="dash-table-header">
+          <h2 class="dash-table-title">📝 My Reviews</h2>
+          <span class="dash-table-count">
+            {{ my_reviews|length }} total
+          </span>
+        </div>
+
+        {% if my_reviews %}
+          <table class="dash-table">
+            <thead>
+              <tr>
+                <th>Contractor</th>
+                <th>Specialty</th>
+                <th>Rating</th>
+                <th>Review</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in my_reviews %}
+              <tr>
+                <td>
+                  <a href="/contractors/{{ r['contractor_id'] }}"
+                     style="color:#c8973a">
+                    {{ r['business_name'] }}
+                  </a>
+                </td>
+                <td>
+                  <span class="specialty-tag">{{ r['specialty'] }}</span>
+                </td>
+                <td class="gold">
+                  {% for i in range(r['rating']) %}★{% endfor %}
+                </td>
+                <td style="max-width:300px; color:#6b7590">
+                  {{ r['review_text'][:80] }}
+                  {% if r['review_text']|length > 80 %}…{% endif %}
+                </td>
+                <td style="color:#6b7590; font-size:12px">
+                  {{ r['created_at'][:10] }}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% else %}
+          <div style="padding:32px; text-align:center; color:#6b7590">
+            No reviews yet.
+            <a href="/contractors" style="color:#c8973a">
+              Find contractors to review →
+            </a>
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- My Messages -->
+      <div class="dash-table-card">
+        <div class="dash-table-header">
+          <h2 class="dash-table-title">💬 Messages Sent</h2>
+          <span class="dash-table-count">
+            {{ my_messages|length }} total
+          </span>
+        </div>
+
+        {% if my_messages %}
+          <table class="dash-table">
+            <thead>
+              <tr>
+                <th>To</th>
+                <th>Subject</th>
+                <th>Message</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for m in my_messages %}
+              <tr>
+                <td>
+                  <a href="/contractors/{{ m['contractor_id'] }}"
+                     style="color:#c8973a">
+                    {{ m['business_name'] }}
+                  </a>
+                </td>
+                <td>{{ m['subject'] }}</td>
+                <td style="color:#6b7590; max-width:280px">
+                  {{ m['message'][:60] }}
+                  {% if m['message']|length > 60 %}…{% endif %}
+                </td>
+                <td style="color:#6b7590; font-size:12px">
+                  {{ m['created_at'][:10] }}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% else %}
+          <div style="padding:32px; text-align:center; color:#6b7590">
+            No messages sent yet.
+          </div>
+        {% endif %}
+      </div>
+
+    </main>
+  </div>
+
+</body>
+</html>

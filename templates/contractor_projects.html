@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ page_title }}</title>
+  <link rel="stylesheet" href="/static/css/style.css?v=5">
+</head>
+<body>
+
+  {% include "partials/_nav.html" %}
+
+  <div style="max-width:1100px; margin:0 auto; padding:36px 24px">
+
+    <!-- Page header -->
+    <div style="display:flex; align-items:center;
+                justify-content:space-between; margin-bottom:28px;
+                flex-wrap:wrap; gap:14px">
+      <div>
+        <a href="/contractor/dashboard"
+           style="font-size:13px; color:#5a6478; display:inline-flex;
+                  align-items:center; gap:5px; margin-bottom:10px">
+          ← Back to Dashboard
+        </a>
+        <h1 style="font-family:serif; font-size:32px; margin-bottom:4px">
+          My Projects
+        </h1>
+        <p style="color:#5a6478; font-style:italic">
+          {{ profile['business_name'] }} — Project completion record
+        </p>
+      </div>
+      <button onclick="toggleForm()"
+              style="background:#c49b3a; color:#0a0c0f; border:none;
+                     border-radius:6px; padding:11px 22px; font-size:13px;
+                     font-weight:600; cursor:pointer; transition:background 0.2s"
+              onmouseover="this.style.background='#e8bf6a'"
+              onmouseout="this.style.background='#c49b3a'">
+        + Add Project
+      </button>
+    </div>
+
+    <!-- KPI cards -->
+    <div style="display:grid;
+                grid-template-columns:repeat(auto-fill, minmax(180px,1fr));
+                gap:14px; margin-bottom:28px">
+
+      <div style="background:#111820; border:1px solid rgba(255,255,255,0.07);
+                  border-radius:8px; padding:20px;
+                  border-top:2px solid #c49b3a">
+        <div style="font-family:monospace; font-size:9px; letter-spacing:1.5px;
+                    text-transform:uppercase; color:#5a6478; margin-bottom:10px">
+          Total Projects
+        </div>
+        <div style="font-family:serif; font-size:36px; color:#c49b3a;
+                    line-height:1; margin-bottom:6px">
+          {{ total_projects }}
+        </div>
+        <div style="font-size:11px; color:#5a6478">All time</div>
+      </div>
+
+      <div style="background:#111820; border:1px solid rgba(255,255,255,0.07);
+                  border-radius:8px; padding:20px;
+                  border-top:2px solid #28a86e">
+        <div style="font-family:monospace; font-size:9px; letter-spacing:1.5px;
+                    text-transform:uppercase; color:#5a6478; margin-bottom:10px">
+          Completed
+        </div>
+        <div style="font-family:serif; font-size:36px; color:#28a86e;
+                    line-height:1; margin-bottom:6px">
+          {{ completed_count }}
+        </div>
+        <div style="font-size:11px; color:#5a6478">Successfully delivered</div>
+      </div>
+
+      <div style="background:#111820; border:1px solid rgba(255,255,255,0.07);
+                  border-radius:8px; padding:20px;
+                  border-top:2px solid #4a90d9">
+        <div style="font-family:monospace; font-size:9px; letter-spacing:1.5px;
+                    text-transform:uppercase; color:#5a6478; margin-bottom:10px">
+          In Progress
+        </div>
+        <div style="font-family:serif; font-size:36px; color:#4a90d9;
+                    line-height:1; margin-bottom:6px">
+          {{ in_progress_count }}
+        </div>
+        <div style="font-size:11px; color:#5a6478">Currently active</div>
+      </div>
+
+      <div style="background:#111820; border:1px solid rgba(255,255,255,0.07);
+                  border-radius:8px; padding:20px;
+                  border-top:2px solid #c49b3a">
+        <div style="font-family:monospace; font-size:9px; letter-spacing:1.5px;
+                    text-transform:uppercase; color:#5a6478; margin-bottom:10px">
+          Total Value
+        </div>
+        <div style="font-family:serif; font-size:28px; color:#c49b3a;
+                    line-height:1; margin-bottom:6px">
+          {% if total_value > 0 %}
+            ${{ "{:,.0f}".format(total_value / 100) }}
+          {% else %}
+            —
+          {% endif %}
+        </div>
+        <div style="font-size:11px; color:#5a6478">Completed project value</div>
+      </div>
+
+    </div>
+
+    <!-- Add project form (hidden by default) -->
+    <div id="add-form" style="display:none; background:#111820;
+                           border:1px solid rgba(196,155,58,0.3);
+                           border-radius:10px; padding:28px;
+                           margin-bottom:28px">
+
+  <h2 style="font-family:serif; font-size:20px; margin-bottom:20px;
+             color:#ece8e1; font-style:italic">
+    Add New Project
+  </h2>
+
+  <form method="POST" action="/api/projects/add"
+        enctype="multipart/form-data">
+
+    <!-- Row 1: Title + Type -->
+    <div style="display:grid; grid-template-columns:2fr 1fr;
+                gap:14px; margin-bottom:14px">
+      <div>
+        <label style="font-family:monospace; font-size:10px;
+                      letter-spacing:1.5px; text-transform:uppercase;
+                      color:#5a6478; display:block; margin-bottom:6px">
+          Project Title *
+        </label>
+        <input type="text" name="project_title" required
+               placeholder="e.g. Downtown Office Renovation"
+               style="width:100%; background:#0a0c0f;
+                      border:1px solid rgba(255,255,255,0.07);
+                      border-radius:6px; padding:10px 14px;
+                      color:#ece8e1; font-size:14px; outline:none;
+                      transition:border-color 0.2s"
+               onfocus="this.style.borderColor='#c49b3a'"
+               onblur="this.style.borderColor='rgba(255,255,255,0.07)'">
+      </div>
+      <div>
+        <label style="font-family:monospace; font-size:10px;
+                      letter-spacing:1.5px; text-transform:uppercase;
+                      color:#5a6478; display:block; margin-bottom:6px">
+          Project Type *
+        </label>
+        <select name="project_type" required
+                style="width:100%; background:#0a0c0f;
+                       border:1px solid rgba(255,255,255,0.07);
+                       border-radius:6px; padding:10px 14px;
+                       color:#ece8e1; font-size:14px; outline:none">
+          <option value="">Select type…</option>
+          <option value="Commercial">Commercial</option>
+          <option value="Residential">Residential</option>
+          <option value="Industrial">Industrial</option>
+          <option value="Infrastructure">Infrastructure</option>
+          <option value="Roofing">Roofing</option>
+          <option value="Renovation">Renovation</option>
+          <option value="Electrical">Electrical</option>
+          <option value="Plumbing">Plumbing</option>
+          <option value="Earthwork">Earthwork</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Row 2: Location + Client + Value -->
+    <div style="display:grid; grid-template-columns:1fr 1fr 1fr;
+                gap:14px; margin-bottom:14px">
+      <div>
+        <label style="font-family:monospace; font-size:10px;
+                      letter-spacing:1.5px; text-transform:uppercase;
+                      color:#5a6478; display:block; margin-bottom:6px">
+          Location
+        </label>
+        <input type="text" name="location"
+               placeholder="e.g. Bengaluru, Karnataka"
+               style="width:100%; background:#0a0c0f;
+                      border:1px solid rgba(255,255,255,0.07);
+                      border-radius:6px; padding:10px 14px;
+                      color:#ece8e1; font-size:14px; outline:none;
+                      transition:border-color 0.2s"
+               onfocus="this.style.borderColor='#c49b3a'"
+               onblur="this.style.borderColor='rgba(255,255,255,0.07)'">
+      </div>
+      <div>
+        <label style="font-family:monospace; font-size:10px;
+                      letter-spacing:1.5px; text-transform:uppercase;
+                      color:#5a6478; display:block; margin-bottom:6px">
+          Client Name
+        </label>
+        <input type="text" name="client_name"
+               placeholder="e.g. Tata Housing"
+               style="width:100%; background:#0a0c0f;
+                      border:1px solid rgba(255,255,255,0.07);
+                      border-radius:6px; padding:10px 14px;
+                      color:#ece8e1; font-size:14px; outline:none;
+                      transition:border-color 0.2s"
+               onfocus="this.style.borderColor='#c49b3a'"
+               onblur="this.style.borderColor='rgba(255,255,255,0.07)'">
+      </div>
+      <div>
+        <label style="font-family:monospace; font-size:10px;
+                      letter-spacing:1.5px; text-transform:uppercase;
+                      color:#5a6478; display:block; margin-bottom:6px">
+          Project Value (₹)
+        </label>
+        <input type="number" name="project_value"
+               placeholder="e.g. 2500000"
+               min="0" step="10000"
+               style="width:100%; background:#0a0c0f;
+                      border:1px solid rgba(255,255,255,0.07);
+                      border-radius:6px; padding:10px 14px;
+                      color:#ece8e1; font-size:14px; outline:none;
+                      transition:border-color 0.2s"
+               onfocus="this.style.borderColor='#c49b3a'"
+               onblur="this.style.borderColor='rgba(255,255,255,0.07)'">
+      </div>
+    </div>
+
+    <!-- Row 3: Dates + Status -->
+    <div style="display:grid; grid-template-columns:1fr 1fr 1fr;
+                gap:14px; margin-bottom:14px">
+      <div>
+        <label style="font-family:monospace; font-size:10px;
+                      letter-spacing:1.5px; text-transform:uppercase;
+                      color:#5a6478; display:block; margin-bottom:6px">
+          Start Date
+        </label>
+        <input type="date" name="start_date"
+               style="width:100%; background:#0a0c0f;
+                      border:1px solid rgba(255,255,255,0.07);
+                      border-radius:6px; padding:10px 14px;
+                      color:#ece8e1; font-size:14px; outline:none;
+                      transition:border-color 0.2s"
+               onfocus="this.style.borderColor='#c49b3a'"
+               onblur="this.style.borderColor='rgba(255,255,255,0.07)'">
+      </div>
+      <div>
+        <label style="font-family:monospace; font-size:10px;
+                      letter-spacing:1.5px; text-transform:uppercase;
+                      color:#5a6478; display:block; margin-bottom:6px">
+          End Date
+        </label>
+        <input type="date" name="end_date"
+               style="width:100%; background:#0a0c0f;
+                      border:1px solid rgba(255,255,255,0.07);
+                      border-radius:6px; padding:10px 14px;
+                      color:#ece8e1; font-size:14px; outline:none;
+                      transition:border-color 0.2s"
+               onfocus="this.style.borderColor='#c49b3a'"
+               onblur="this.style.borderColor='rgba(255,255,255,0.07)'">
+      </div>
+      <div>
+        <label style="font-family:monospace; font-size:10px;
+                      letter-spacing:1.5px; text-transform:uppercase;
+                      color:#5a6478; display:block; margin-bottom:6px">
+          Status
+        </label>
+        <select name="status"
+                style="width:100%; background:#0a0c0f;
+                       border:1px solid rgba(255,255,255,0.07);
+                       border-radius:6px; padding:10px 14px;
+                       color:#ece8e1; font-size:14px; outline:none">
+          <option value="completed">✅ Completed</option>
+          <option value="in_progress">🔄 In Progress</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Description -->
+    <div style="margin-bottom:16px">
+      <label style="font-family:monospace; font-size:10px;
+                    letter-spacing:1.5px; text-transform:uppercase;
+                    color:#5a6478; display:block; margin-bottom:6px">
+        Project Description
+      </label>
+      <textarea name="description" rows="3"
+                placeholder="Describe the project scope, materials used, and outcome…"
+                style="width:100%; background:#0a0c0f;
+                       border:1px solid rgba(255,255,255,0.07);
+                       border-radius:6px; padding:10px 14px;
+                       color:#ece8e1; font-size:14px; outline:none;
+                       resize:vertical; line-height:1.6;
+                       transition:border-color 0.2s"
+                onfocus="this.style.borderColor='#c49b3a'"
+                onblur="this.style.borderColor='rgba(255,255,255,0.07)'"></textarea>
+    </div>
+
+    <!-- ── PROJECT PHOTOS (inside the form) ── -->
+    <div style="border:1px solid rgba(196,155,58,0.2);
+                border-radius:8px; padding:18px; margin-bottom:20px;
+                background:rgba(196,155,58,0.03)">
+
+      <div style="font-family:monospace; font-size:10px; letter-spacing:2px;
+                  text-transform:uppercase; color:#c49b3a; margin-bottom:12px">
+        📷 Project Photos
+      </div>
+
+      <p style="font-size:13px; color:#5a6478; margin-bottom:14px">
+        Upload photos of this project — site progress, completed work, or
+        before/after shots. Max 10 photos per project.
+      </p>
+
+      <!-- Drop zone -->
+      <div style="border:2px dashed rgba(196,155,58,0.2);
+                  border-radius:8px; padding:28px;
+                  text-align:center; cursor:pointer;
+                  transition:all 0.2s; margin-bottom:12px"
+           id="photo-dropzone"
+           onclick="document.getElementById('project-photos').click()"
+           ondragover="this.style.borderColor='#c49b3a';event.preventDefault()"
+           ondragleave="this.style.borderColor='rgba(196,155,58,0.2)'"
+           ondrop="handleDrop(event)">
+
+        <div style="font-size:36px; margin-bottom:10px">📁</div>
+        <div style="font-size:14px; color:#ece8e1; margin-bottom:4px">
+          Click to select or drag photos here
+        </div>
+        <div style="font-family:monospace; font-size:10px; color:#5a6478">
+          JPG, PNG — up to 10 photos — max 2MB each
+        </div>
+
+        <input type="file"
+               id="project-photos"
+               name="photos"
+               multiple
+               accept="image/jpeg,image/png,image/webp"
+               style="display:none"
+               onchange="previewPhotos(this)">
+      </div>
+
+      <!-- Photo previews -->
+      <div id="photo-previews"
+           style="display:flex; gap:10px; flex-wrap:wrap; margin-top:4px">
+      </div>
+
+      <div id="photo-count"
+           style="font-family:monospace; font-size:10px;
+                  color:#5a6478; margin-top:8px">
+        0 photos selected
+      </div>
+
+    </div>
+
+    <!-- Submit buttons -->
+    <div style="display:flex; gap:10px">
+      <button type="submit"
+              style="background:#c49b3a; color:#0a0c0f; border:none;
+                     border-radius:6px; padding:12px 28px; font-size:13px;
+                     font-weight:600; cursor:pointer; transition:background 0.2s"
+              onmouseover="this.style.background='#e8bf6a'"
+              onmouseout="this.style.background='#c49b3a'">
+        Save Project →
+      </button>
+      <button type="button" onclick="toggleForm()"
+              style="background:transparent; color:#5a6478;
+                     border:1px solid rgba(255,255,255,0.07);
+                     border-radius:6px; padding:12px 20px; font-size:13px;
+                     cursor:pointer">
+        Cancel
+      </button>
+    </div>
+
+  </form>
+</div>
+    <!-- Projects list -->
+    {% for p in projects %}
+<div style="background:#111820;
+            border:1px solid rgba(255,255,255,0.07);
+            border-radius:8px; overflow:hidden; margin-bottom:14px;
+            border-left:3px solid
+            {% if p['status'] == 'completed' %}#28a86e
+            {% else %}#4a90d9{% endif %}">
+
+  <!-- Project header -->
+  <div style="padding:20px; display:flex; align-items:flex-start;
+              justify-content:space-between; gap:16px; flex-wrap:wrap">
+
+    <div style="flex:1; min-width:220px">
+      <div style="display:flex; align-items:center;
+                  gap:10px; margin-bottom:8px; flex-wrap:wrap">
+        <h3 style="font-family:serif; font-size:18px;
+                   color:#ece8e1; margin:0">
+          {{ p['project_title'] }}
+        </h3>
+        {% if p['status'] == 'completed' %}
+        <span style="font-family:monospace; font-size:9px;
+                     padding:3px 9px; border-radius:3px;
+                     background:rgba(40,168,110,0.12);
+                     color:#28a86e;
+                     border:1px solid rgba(40,168,110,0.25)">
+          ✓ Completed
+        </span>
+        {% else %}
+        <span style="font-family:monospace; font-size:9px;
+                     padding:3px 9px; border-radius:3px;
+                     background:rgba(74,144,217,0.12);
+                     color:#4a90d9;
+                     border:1px solid rgba(74,144,217,0.25)">
+          🔄 In Progress
+        </span>
+        {% endif %}
+        <span style="font-family:monospace; font-size:9px;
+                     padding:3px 8px; border-radius:3px;
+                     background:rgba(255,255,255,0.05);
+                     color:#5a6478;
+                     border:1px solid rgba(255,255,255,0.07)">
+          {{ p['project_type'] }}
+        </span>
+      </div>
+
+      <div style="display:flex; gap:18px; flex-wrap:wrap;
+                  font-size:12px; color:#5a6478; margin-bottom:8px">
+        {% if p['location'] %}
+        <span>📍 {{ p['location'] }}</span>
+        {% endif %}
+        {% if p['client_name'] %}
+        <span>👤 {{ p['client_name'] }}</span>
+        {% endif %}
+        {% if p['start_date'] or p['end_date'] %}
+        <span>📅 {{ p['start_date'] or '?' }}
+          {% if p['end_date'] %} → {{ p['end_date'] }}{% endif %}
+        </span>
+        {% endif %}
+        {% if p['project_value_cents'] and p['project_value_cents'] > 0 %}
+        <span style="color:#c49b3a; font-weight:600">
+          💰 ₹{{ "{:,.0f}".format(p['project_value_cents'] / 100) }}
+        </span>
+        {% endif %}
+      </div>
+
+      {% if p['description'] %}
+      <p style="font-size:13px; color:#5a6478; line-height:1.6; margin:0">
+        {{ p['description'] }}
+      </p>
+      {% endif %}
+    </div>
+
+    <!-- Delete button -->
+    <form method="POST"
+          action="/api/projects/delete/{{ p['id'] }}"
+          onsubmit="return confirm('Delete this project and all its photos?')">
+      <button type="submit"
+              style="background:rgba(217,85,85,0.08);
+                     color:#d95555; border:1px solid rgba(217,85,85,0.2);
+                     border-radius:5px; padding:7px 14px;
+                     font-size:12px; cursor:pointer;
+                     transition:all 0.2s; white-space:nowrap"
+              onmouseover="this.style.background='rgba(217,85,85,0.18)'"
+              onmouseout="this.style.background='rgba(217,85,85,0.08)'">
+        🗑 Delete
+      </button>
+    </form>
+
+  </div>
+
+  <!-- Project photos -->
+  {% set project_photos = p.get('photos', []) %}
+  {% if p['photo_count'] > 0 %}
+  <div style="padding:0 20px 20px">
+    <div style="font-family:monospace; font-size:9px; letter-spacing:1.5px;
+                text-transform:uppercase; color:#5a6478; margin-bottom:10px">
+      📷 {{ p['photo_count'] }} Photo{{ 's' if p['photo_count'] != 1 else '' }}
+    </div>
+    <div style="display:grid;
+                grid-template-columns:repeat(auto-fill, minmax(120px,1fr));
+                gap:8px">
+      {% for photo in p['photos'] %}
+      <div style="position:relative; border-radius:6px; overflow:hidden;
+                  aspect-ratio:4/3; background:#0a0c0f;
+                  border:1px solid rgba(255,255,255,0.07)">
+        <img src="/static/uploads/{{ photo['filename'] }}"
+             alt="{{ photo['caption'] or 'Project photo' }}"
+             style="width:100%; height:100%; object-fit:cover; display:block">
+        <form method="POST"
+              action="/api/photos/delete/{{ photo['id'] }}"
+              onsubmit="return confirm('Delete this photo?')"
+              style="position:absolute; top:4px; right:4px">
+          <button type="submit"
+                  style="background:rgba(217,85,85,0.85); color:#fff;
+                         border:none; border-radius:3px;
+                         width:22px; height:22px; font-size:11px;
+                         cursor:pointer; display:flex; align-items:center;
+                         justify-content:center">
+            ✕
+          </button>
+        </form>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% else %}
+  <div style="padding:0 20px 16px">
+    <div style="font-family:monospace; font-size:10px; color:#2a3344;
+                font-style:italic">
+      No photos for this project
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+{% endfor %}
+  </div>
+
+<script>
+function toggleForm() {
+  var form = document.getElementById('add-form');
+  if (form.style.display === 'none') {
+    form.style.display = 'block';
+    form.scrollIntoView({ behavior:'smooth', block:'start' });
+  } else {
+    form.style.display = 'none';
+  }
+}
+
+function previewPhotos(input) {
+  var preview = document.getElementById('photo-previews');
+  var count   = document.getElementById('photo-count');
+  preview.innerHTML = '';
+  var files = input.files;
+
+  count.textContent = files.length + ' photo' + (files.length !== 1 ? 's' : '') + ' selected';
+
+  Array.from(files).slice(0, 10).forEach(function(file) {
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      var wrap = document.createElement('div');
+      wrap.style.cssText =
+        'position:relative;width:80px;height:80px;border-radius:6px;' +
+        'overflow:hidden;border:1px solid rgba(255,255,255,0.1)';
+
+      var img = document.createElement('img');
+      img.src = e.target.result;
+      img.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block';
+
+      wrap.appendChild(img);
+      preview.appendChild(wrap);
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function handleDrop(event) {
+  event.preventDefault();
+  document.getElementById('photo-dropzone').style.borderColor = 'rgba(196,155,58,0.2)';
+  var input = document.getElementById('project-photos');
+
+  // Create a DataTransfer to assign dropped files
+  var dt = new DataTransfer();
+  Array.from(event.dataTransfer.files).forEach(function(file) {
+    if (file.type.startsWith('image/')) dt.items.add(file);
+  });
+  input.files = dt.files;
+  previewPhotos(input);
+}
+</script>
+</body>
+</html>

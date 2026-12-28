@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ page_title }}</title>
+  <link rel="stylesheet" href="/static/css/style.css?v=4">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ── TOKENS ── */
+    :root {
+      --bg:      #0a0c0f;
+      --surface: #0f1318;
+      --card:    #141a22;
+      --border:  rgba(255,255,255,0.07);
+      --gold:    #c49b3a;
+      --gold-lt: #e8bf6a;
+      --gold-dim:rgba(196,155,58,0.12);
+      --teal:    #20c4a8;
+      --blue:    #4a90d9;
+      --green:   #28a86e;
+      --red:     #d95555;
+      --chalk:   #ece8e1;
+      --muted:   #5a6478;
+      --dim:     #2a3344;
+      --nav-h:   60px;
+      --serif:   'Playfair Display', Georgia, serif;
+      --sans:    'Outfit', Helvetica, sans-serif;
+      --mono:    'JetBrains Mono', monospace;
+    }
+
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html { font-size:15px; scroll-behavior:smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--chalk);
+      font-family: var(--sans);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .btn-sm {
+      padding: 7px 16px;
+      font-size: 12px; font-weight: 500;
+      border-radius: 5px; border: 1px solid;
+      cursor: pointer; transition: all 0.2s;
+      font-family: var(--sans);
+    }
+    .btn-ghost { background: transparent; border-color: var(--border); color: var(--muted); }
+    .btn-ghost:hover { border-color: var(--gold); color: var(--gold); }
+
+    /* ── LAYOUT ── */
+    .dashboard-layout { display: flex; min-height: calc(100vh - var(--nav-h)); }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      width: 220px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 24px 0;
+      flex-shrink: 0;
+      position: sticky;
+      top: var(--nav-h);
+      height: calc(100vh - var(--nav-h));
+      overflow-y: auto;
+    }
+
+    .sidebar-title {
+      font-family: var(--mono);
+      font-size: 9px; letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 0 20px 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .sidebar-nav { display: flex; flex-direction: column; }
+
+    .sidebar-link {
+      display: flex; align-items: center; gap: 8px;
+      padding: 9px 20px;
+      font-size: 13px; color: var(--muted);
+      transition: all 0.15s;
+    }
+    .sidebar-link:hover { color: var(--chalk); background: rgba(255,255,255,0.03); }
+    .sidebar-link.active { color: var(--gold); background: var(--gold-dim); border-right: 2px solid var(--gold); }
+
+    /* ── MAIN ── */
+    .main { flex: 1; padding: 28px 28px 48px; min-width: 0; }
+
+    /* ── PAGE HEADER ── */
+    .page-header {
+      display: flex; align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 28px;
+    }
+
+    .page-title {
+      font-family: var(--serif);
+      font-size: 26px; font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .page-subtitle { font-size: 13px; color: var(--muted); font-style: italic; }
+
+    .header-right {
+      display: flex; align-items: center; gap: 18px;
+    }
+
+    /* ── LIVE CLOCK ── */
+    .clock-widget {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 14px;
+    }
+    .clock-time {
+      font-family: var(--mono);
+      font-size: 13px; color: var(--chalk);
+      letter-spacing: 1px;
+    }
+    .clock-label {
+      font-family: var(--mono);
+      font-size: 9px; color: var(--muted);
+      letter-spacing: 1px; text-transform: uppercase;
+    }
+
+    .live-indicator {
+      display: flex; align-items: center; gap: 6px;
+      font-family: var(--mono);
+      font-size: 10px; color: var(--green);
+    }
+
+    .live-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--green);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%,100% { opacity:1; transform:scale(1); }
+      50%      { opacity:0.4; transform:scale(0.7); }
+    }
+
+    /* ── KPI GRID ── */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px 20px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s;
+    }
+    .kpi-card:hover { transform: translateY(-1px); }
+
+    .kpi-card::after {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    }
+    .kpi-gold::after  { background: var(--gold); }
+    .kpi-teal::after  { background: var(--teal); }
+    .kpi-blue::after  { background: var(--blue); }
+    .kpi-green::after { background: var(--green); }
+    .kpi-red::after   { background: var(--red); }
+
+    .kpi-label {
+      font-family: var(--mono);
+      font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 10px;
+    }
+
+    .kpi-value {
+      font-family: var(--serif);
+      font-size: 36px; line-height: 1;
+      letter-spacing: -1px; margin-bottom: 6px;
+    }
+    .kpi-gold .kpi-value  { color: var(--gold); }
+    .kpi-teal .kpi-value  { color: var(--teal); }
+    .kpi-blue .kpi-value  { color: var(--blue); }
+    .kpi-green .kpi-value { color: var(--green); }
+    .kpi-red .kpi-value   { color: var(--red); }
+
+    .kpi-sub { font-size: 11px; color: var(--muted); }
+
+    /* ── DASH CARD ── */
+    .dash-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .dash-card-header {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center;
+      justify-content: space-between;
+    }
+
+    .dash-card-title {
+      font-family: var(--serif);
+      font-size: 15px; font-style: italic;
+    }
+
+    .dash-card-meta {
+      font-family: var(--mono);
+      font-size: 10px; color: var(--muted);
+    }
+
+    .manage-link {
+      font-family: var(--mono);
+      font-size: 10px; color: var(--gold);
+      letter-spacing: 1px; text-transform: uppercase;
+      padding: 4px 10px;
+      border: 1px solid rgba(196,155,58,0.3);
+      border-radius: 4px;
+      transition: all 0.2s;
+    }
+    .manage-link:hover { background: var(--gold-dim); }
+
+    /* ── SECTION DIVIDER ── */
+    .section-divider {
+      display: flex; align-items: center; gap: 14px;
+      margin: 28px 0 18px;
+    }
+    .section-divider-line {
+      flex: 1; height: 1px; background: var(--border);
+    }
+    .section-divider-label {
+      font-family: var(--mono);
+      font-size: 9px; letter-spacing: 2px; text-transform: uppercase;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    /* ── GRID LAYOUTS ── */
+    .grid-2-1 {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 18px; margin-bottom: 18px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 18px; margin-bottom: 18px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px; margin-bottom: 18px;
+    }
+
+    /* ── PROGRESS BARS ── */
+    .bar-list { display: flex; flex-direction: column; gap: 10px; padding: 18px 20px; }
+
+    .bar-row { display: flex; flex-direction: column; gap: 4px; }
+
+    .bar-top {
+      display: flex; justify-content: space-between;
+      font-size: 12px;
+    }
+    .bar-name { color: var(--chalk); }
+    .bar-val  { font-family: var(--mono); color: var(--muted); font-size: 11px; }
+
+    .bar-track {
+      height: 5px; background: rgba(255,255,255,0.06);
+      border-radius: 3px; overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%; border-radius: 3px;
+      transition: width 1s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    /* ── STAR RATING BARS ── */
+    .rating-list { display: flex; flex-direction: column; gap: 8px; padding: 18px 20px; }
+
+    .rating-row { display: flex; align-items: center; gap: 10px; }
+
+    .rating-star-label {
+      font-family: var(--mono); font-size: 10px;
+      color: var(--gold); width: 18px; text-align: right; flex-shrink: 0;
+    }
+    .rating-track {
+      flex: 1; height: 6px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 3px; overflow: hidden;
+    }
+    .rating-fill {
+      height: 100%; border-radius: 3px;
+      background: linear-gradient(to right, var(--gold), var(--gold-lt));
+    }
+    .rating-count {
+      font-family: var(--mono); font-size: 10px;
+      color: var(--muted); width: 22px; text-align: right; flex-shrink: 0;
+    }
+
+    /* ── VERIFICATION CARD ── */
+    .verify-body { padding: 24px 20px; text-align: center; }
+
+    .verify-pct {
+      font-family: var(--serif);
+      font-size: 52px; font-weight: 700;
+      color: var(--green); line-height: 1;
+      margin-bottom: 6px;
+    }
+
+    .verify-sub { font-size: 12px; color: var(--muted); margin-bottom: 18px; }
+
+    .verify-bar-track {
+      height: 8px; background: rgba(255,255,255,0.06);
+      border-radius: 4px; overflow: hidden; margin-bottom: 14px;
+    }
+    .verify-bar-fill {
+      height: 100%; border-radius: 4px;
+      background: linear-gradient(to right, var(--green), var(--teal));
+    }
+
+    .verify-split {
+      display: flex; justify-content: space-between;
+      font-size: 11px;
+    }
+    .verify-verified { color: var(--green); }
+    .verify-pending  { color: var(--gold); }
+
+    /* ── MONTHLY CHART (pure HTML bars) ── */
+    .month-chart {
+      padding: 18px 20px;
+      display: flex; align-items: flex-end;
+      gap: 8px; height: 180px;
+    }
+
+    .month-col {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; gap: 5px; height: 100%;
+    }
+
+    .month-bar-wrap {
+      flex: 1; width: 100%;
+      display: flex; align-items: flex-end;
+    }
+
+    .month-bar {
+      width: 100%;
+      min-height: 4px;
+      border-radius: 3px 3px 0 0;
+      transition: height 0.8s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    .month-label {
+      font-family: var(--mono); font-size: 9px;
+      color: var(--muted); text-align: center;
+    }
+    .month-count {
+      font-family: var(--mono); font-size: 9px;
+      color: var(--teal); text-align: center;
+    }
+
+    /* ── SAFETY CHART ── */
+    .safety-chart {
+      padding: 18px 20px;
+      display: flex; align-items: flex-end;
+      gap: 10px; height: 160px;
+    }
+
+    .safety-col {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; gap: 5px; height: 100%;
+    }
+
+    .safety-bar-wrap { flex: 1; width: 100%; display: flex; align-items: flex-end; }
+
+    .safety-bar {
+      width: 100%; min-height: 4px;
+      border-radius: 3px 3px 0 0;
+    }
+
+    .safety-label {
+      font-family: var(--mono); font-size: 9px;
+      color: var(--muted); text-align: center;
+    }
+    .safety-count {
+      font-family: var(--mono); font-size: 9px;
+      color: var(--gold); text-align: center;
+    }
+
+    /* ── COMPLAINT KPI GRID ── */
+    .complaint-kpi-grid {
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .complaint-kpi {
+      background: rgba(0,0,0,0.2);
+      border-radius: 6px;
+      padding: 14px;
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+    .complaint-kpi-label {
+      font-family: var(--mono); font-size: 9px;
+      letter-spacing: 1.5px; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 8px;
+    }
+    .complaint-kpi-value {
+      font-family: var(--serif); font-size: 28px; line-height: 1;
+    }
+
+    /* ── COMPLAINT TREND CHART ── */
+    .complaint-chart {
+      padding: 20px;
+      display: flex; align-items: flex-end;
+      gap: 10px; height: 160px;
+    }
+
+    .complaint-col {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; gap: 5px; height: 100%;
+    }
+
+    .complaint-bar-wrap { flex: 1; width: 100%; display: flex; align-items: flex-end; }
+
+    .complaint-bar {
+      width: 100%; min-height: 4px;
+      border-radius: 3px 3px 0 0;
+    }
+
+    .complaint-label {
+      font-family: var(--mono); font-size: 9px;
+      color: var(--muted); text-align: center;
+    }
+    .complaint-count-label {
+      font-family: var(--mono); font-size: 9px;
+      color: var(--red); text-align: center;
+    }
+
+    /* ── TOP CONTRACTORS TABLE ── */
+    .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+
+    .data-table thead th {
+      background: rgba(0,0,0,0.2);
+      padding: 10px 16px;
+      text-align: left;
+      font-family: var(--mono);
+      font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .data-table tbody td {
+      padding: 11px 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+      color: rgba(236,232,225,0.8);
+      vertical-align: middle;
+    }
+    .data-table tbody tr:last-child td { border-bottom: none; }
+    .data-table tbody tr:hover td { background: rgba(255,255,255,0.02); }
+
+    .table-name-cell { display: flex; align-items: center; gap: 10px; }
+
+    .table-avatar {
+      width: 30px; height: 30px; border-radius: 50%;
+      background: linear-gradient(135deg, #7a5a15, var(--gold));
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--serif); font-size: 13px;
+      font-weight: 700; color: #0a0c0f;
+      flex-shrink: 0;
+    }
+
+    .table-contractor-name { color: var(--chalk); font-size: 13px; }
+    .table-specialty { font-family: var(--mono); font-size: 9px; color: var(--muted); letter-spacing: 0.5px; }
+
+    .text-gold { color: var(--gold); }
+
+    .badge {
+      font-family: var(--mono); font-size: 9px;
+      letter-spacing: 0.5px; text-transform: uppercase;
+      padding: 3px 8px; border-radius: 3px; border: 1px solid;
+    }
+    .badge-verified { background: rgba(40,168,110,0.1); color: var(--green); border-color: rgba(40,168,110,0.25); }
+    .badge-pending  { background: var(--gold-dim); color: var(--gold); border-color: rgba(196,155,58,0.3); }
+    .badge-gold     { background: var(--gold-dim); color: var(--gold-lt); border-color: rgba(196,155,58,0.3); }
+
+    .contractor-link { color: var(--gold); }
+    .contractor-link:hover { text-decoration: underline; }
+
+    /* ── MOST COMPLAINED ── */
+    .complained-list {
+      padding: 16px 20px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+
+    .complained-row { display: flex; flex-direction: column; gap: 4px; }
+
+    .complained-top {
+      display: flex; justify-content: space-between; font-size: 12px;
+    }
+
+    .complained-name { color: var(--chalk); }
+    .complained-count { font-family: var(--mono); color: var(--red); }
+
+    .complained-track {
+      height: 4px; background: rgba(255,255,255,0.06);
+      border-radius: 2px; overflow: hidden;
+    }
+    .complained-fill {
+      height: 100%; border-radius: 2px;
+      background: var(--red);
+    }
+
+    /* ── ACTIVITY FEED ── */
+    .activity-feed { max-height: 320px; overflow-y: auto; }
+    .activity-feed::-webkit-scrollbar { width: 3px; }
+    .activity-feed::-webkit-scrollbar-thumb { background: var(--dim); border-radius: 2px; }
+
+    .activity-item {
+      display: flex; align-items: flex-start; gap: 12px;
+      padding: 11px 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+      transition: background 0.15s;
+    }
+    .activity-item:last-child { border-bottom: none; }
+    .activity-item:hover { background: rgba(255,255,255,0.02); }
+
+    .activity-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      margin-top: 4px; flex-shrink: 0;
+    }
+    .dot-gold  { background: var(--gold); }
+    .dot-teal  { background: var(--teal); }
+    .dot-blue  { background: var(--blue); }
+
+    .activity-text { flex: 1; font-size: 12px; color: rgba(236,232,225,0.75); line-height: 1.5; }
+    .activity-time { font-family: var(--mono); font-size: 9px; color: var(--muted); white-space: nowrap; margin-top: 3px; }
+
+    .empty-msg { padding: 28px; text-align: center; color: var(--muted); font-style: italic; font-size: 13px; }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--dim); border-radius: 2px; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 1024px) {
+      .grid-2-1, .grid-3 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      .sidebar { display: none; }
+      .main { padding: 20px 16px; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 480px) {
+      .kpi-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+{% include "partials/_nav.html" %}
+
+<div class="dashboard-layout">
+
+  <!-- ══ SIDEBAR ══ -->
+  <aside class="sidebar">
+    <div class="sidebar-title">Admin Panel</div>
+    <nav class="sidebar-nav">
+      <a href="/admin"             class="sidebar-link">📊 Overview</a>
+      <a href="/admin/contractors" class="sidebar-link">👷 Contractors</a>
+      <a href="/admin/users"       class="sidebar-link">👥 Users</a>
+      <a href="/admin/reviews"     class="sidebar-link">⭐ Reviews</a>
+      <a href="/admin/messages"    class="sidebar-link">💬 Messages</a>
+      <a href="/"                  class="sidebar-link">🏠 Homepage</a>
+      <a href="/docs"              class="sidebar-link">📄 API Docs</a>
+      <a href="/admin/analytics"   class="sidebar-link active">📊 Analytics</a>
+      <a href="/admin/badges"      class="sidebar-link">🏅 Badges</a>
+      <a href="/admin/complaints"  class="sidebar-link">⚑ Complaints</a>
+    </nav>
+  </aside>
+
+  <!-- ══ MAIN ══ -->
+  <main class="main">
+
+    <!-- Page header -->
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Live Analytics</h1>
+        <p class="page-subtitle">Real-time platform data — refreshes every 30 seconds</p>
+      </div>
+      <div class="header-right">
+        <!-- FIX: clock element now actually exists in HTML -->
+        <div class="clock-widget">
+          <div>
+            <div class="clock-time" id="clock">--:--:--</div>
+            <div class="clock-label">IST</div>
+          </div>
+        </div>
+        <div class="live-indicator">
+          <div class="live-dot"></div>
+          LIVE
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ KPI CARDS ══ -->
+    <div class="kpi-grid">
+      <div class="kpi-card kpi-gold">
+        <div class="kpi-label">Contractors</div>
+        <div class="kpi-value" id="kpi-contractors">{{ total_contractors }}</div>
+        <div class="kpi-sub">{{ total_verified }} verified · {{ total_pending }} pending</div>
+      </div>
+      <div class="kpi-card kpi-teal">
+        <div class="kpi-label">Total Reviews</div>
+        <div class="kpi-value" id="kpi-reviews">{{ total_reviews }}</div>
+        <div class="kpi-sub">Avg {{ avg_platform_rating }}★ platform-wide</div>
+      </div>
+      <div class="kpi-card kpi-blue">
+        <div class="kpi-label">Registered Users</div>
+        <div class="kpi-value" id="kpi-users">{{ total_users }}</div>
+        <div class="kpi-sub">Owners + contractors</div>
+      </div>
+      <div class="kpi-card kpi-green">
+        <div class="kpi-label">Verified Rate</div>
+        <div class="kpi-value" id="kpi-rate">{{ verified_rate }}%</div>
+        <div class="kpi-sub">Of all contractors</div>
+      </div>
+      <div class="kpi-card kpi-red">
+        <div class="kpi-label">Messages</div>
+        <div class="kpi-value" id="kpi-messages">{{ total_messages }}</div>
+        <div class="kpi-sub">Client enquiries sent</div>
+      </div>
+    </div>
+
+    <!-- ══ SECTION: GROWTH & SPECIALTIES ══ -->
+    <div class="section-divider">
+      <div class="section-divider-line"></div>
+      <div class="section-divider-label">Growth & Breakdown</div>
+      <div class="section-divider-line"></div>
+    </div>
+
+    <div class="grid-2-1">
+
+      <!-- Monthly growth bars -->
+      <div class="dash-card">
+        <div class="dash-card-header">
+          <span class="dash-card-title">Monthly Growth</span>
+          <span class="dash-card-meta">Last 8 months</span>
+        </div>
+        {% set max_rev = monthly_reviews_list|max if monthly_reviews_list|max > 0 else 1 %}
+        <div class="month-chart">
+          {% for i in range(8) %}
+          {% set pct = ((monthly_reviews_list[i] / max_rev) * 100)|int %}
+          <div class="month-col">
+            <div class="month-bar-wrap">
+              <div class="month-bar"
+                   style="height:{{ [pct,4]|max }}%;
+                          background:{% if pct > 60 %}var(--teal)
+                          {% elif pct > 30 %}rgba(32,196,168,0.6)
+                          {% else %}rgba(32,196,168,0.3){% endif %};">
+              </div>
+            </div>
+            <div class="month-label">{{ monthly_labels_list[i] }}</div>
+            <div class="month-count">{{ monthly_reviews_list[i] }}</div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <!-- Growth summary table -->
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Month</th>
+              <th>Reviews</th>
+              <th>Users</th>
+              <th>Contractors</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for i in range(8) %}
+            <tr>
+              <td style="font-family:var(--mono); color:var(--muted); font-size:11px">
+                {{ monthly_labels_list[i] }}
+              </td>
+              <td style="color:var(--teal); font-family:var(--mono)">
+                {{ monthly_reviews_list[i] }}
+              </td>
+              <td style="color:var(--blue); font-family:var(--mono)">
+                {{ monthly_users_list[i] }}
+              </td>
+              <td style="color:var(--gold); font-family:var(--mono)">
+                {{ monthly_contractors_list[i] }}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Specialty breakdown -->
+      <div class="dash-card">
+        <div class="dash-card-header">
+          <span class="dash-card-title">By Specialty</span>
+          <span class="dash-card-meta">{{ specialties|length }} types</span>
+        </div>
+        <div class="bar-list">
+          {% if specialties %}
+            {% set max_c = specialties[0].count if specialties[0].count > 0 else 1 %}
+            {% set colors = ['var(--gold)','var(--teal)','var(--blue)','#a78bfa','var(--green)','var(--red)'] %}
+            {% for s in specialties %}
+            <div class="bar-row">
+              <div class="bar-top">
+                <span class="bar-name">{{ s.name }}</span>
+                <span class="bar-val">{{ s.count }}</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill"
+                     style="width:{{ (s.count / max_c * 100)|int }}%;
+                            background:{{ colors[loop.index0 % colors|length] }}">
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+          {% else %}
+            <p class="empty-msg">No specialty data yet.</p>
+          {% endif %}
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ══ SECTION: VERIFICATION, RATINGS, SAFETY ══ -->
+    <div class="section-divider">
+      <div class="section-divider-line"></div>
+      <div class="section-divider-label">Quality & Trust</div>
+      <div class="section-divider-line"></div>
+    </div>
+
+    <div class="grid-3">
+
+      <!-- Verification status -->
+      <div class="dash-card">
+        <div class="dash-card-header">
+          <span class="dash-card-title">Verification Status</span>
+          <span class="dash-card-meta">All contractors</span>
+        </div>
+        <div class="verify-body">
+          <div class="verify-pct">{{ verified_rate }}%</div>
+          <div class="verify-sub">Verified Rate</div>
+          <div class="verify-bar-track">
+            <div class="verify-bar-fill" style="width:{{ verified_rate }}%"></div>
+          </div>
+          <div class="verify-split">
+            <span class="verify-verified">✓ {{ total_verified }} Verified</span>
+            <span class="verify-pending">⏳ {{ total_pending }} Pending</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rating distribution — FIX: use dict lookup instead of fragile if/elif chain -->
+      <div class="dash-card">
+        <div class="dash-card-header">
+          <span class="dash-card-title">Rating Distribution</span>
+          <span class="dash-card-meta">{{ total_reviews }} total reviews</span>
+        </div>
+        <div class="rating-list">
+          {% if total_reviews > 0 %}
+            {% for star in ['5','4','3','2','1'] %}
+            <div class="rating-row">
+              <span class="rating-star-label">{{ star }}★</span>
+              <div class="rating-track">
+                {% set cnt = rating_dist[star] %}
+                <div class="rating-fill"
+                     style="width:{{ ((cnt / total_reviews) * 100)|int }}%">
+                </div>
+              </div>
+              <span class="rating-count">{{ rating_dist[star] }}</span>
+            </div>
+            {% endfor %}
+          {% else %}
+            <p class="empty-msg" style="padding:12px 0">No reviews yet.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Safety badge levels -->
+      <div class="dash-card">
+        <div class="dash-card-header">
+          <span class="dash-card-title">Safety Badge Levels</span>
+          <span class="dash-card-meta">Level 0–5</span>
+        </div>
+        {% set safety_vals = [
+          safety_levels['0'], safety_levels['1'], safety_levels['2'],
+          safety_levels['3'], safety_levels['4'], safety_levels['5']
+        ] %}
+        {% set max_s = safety_vals|max if safety_vals|max > 0 else 1 %}
+        {% set safety_colors = [
+          'rgba(100,116,139,0.5)',
+          'rgba(196,155,58,0.3)',
+          'rgba(196,155,58,0.5)',
+          'rgba(196,155,58,0.7)',
+          'rgba(196,155,58,0.9)',
+          'var(--gold)'
+        ] %}
+        <div class="safety-chart">
+          {% for lvl in ['0','1','2','3','4','5'] %}
+          {% set val = safety_levels[lvl] %}
+          {% set pct = ((val / max_s) * 100)|int %}
+          <div class="safety-col">
+            <div class="safety-bar-wrap">
+              <div class="safety-bar"
+                   style="height:{{ [pct,4]|max }}%;
+                          background:{{ safety_colors[loop.index0] }};">
+              </div>
+            </div>
+            <div class="safety-label">L{{ lvl }}</div>
+            <div class="safety-count">{{ val }}</div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ══ SECTION: TOP CONTRACTORS & ACTIVITY ══ -->
+    <div class="section-divider">
+      <div class="section-divider-line"></div>
+      <div class="section-divider-label">Leaderboard & Activity</div>
+      <div class="section-divider-line"></div>
+    </div>
+
+    <!-- FIX: Top Contractors and Activity Feed are now their own grid, not mixed with complaints -->
+    <div class="grid-2">
+
+      <!-- Top contractors -->
+      <div class="dash-card">
+        <div class="dash-card-header">
+          <span class="dash-card-title">Top Contractors</span>
+          <span class="dash-card-meta">By rating & reviews</span>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Contractor</th>
+              <th>Rating</th>
+              <th>Reviews</th>
+              <th>Safety</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for c in top_contractors %}
+            <tr>
+              <td style="font-family:var(--mono); color:var(--muted)">{{ loop.index }}</td>
+              <td>
+                <div class="table-name-cell">
+                  <div class="table-avatar">{{ c['business_name'][0] }}</div>
+                  <div>
+                    <div class="table-contractor-name">
+                      <a href="/contractors/{{ c['id'] }}" class="contractor-link">
+                        {{ c['business_name'] }}
+                      </a>
+                    </div>
+                    <div class="table-specialty">{{ c['specialty'] }}</div>
+                  </div>
+                </div>
+              </td>
+              <td class="text-gold" style="font-family:var(--mono)">{{ c['avg_rating'] }} ★</td>
+              <td style="font-family:var(--mono)">{{ c['review_count'] }}</td>
+              <td><span class="badge badge-gold">Lvl {{ c['safety_badge_level'] }}</span></td>
+              <td>
+                {% if c['is_verified'] %}
+                  <span class="badge badge-verified">✓ Verified</span>
+                {% else %}
+                  <span class="badge badge-pending">⏳ Pending</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+            {% if not top_contractors %}
+            <tr><td colspan="6" class="empty-msg">No contractors yet.</td></tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Activity feed -->
+      <div class="dash-card">
+        <div class="dash-card-header">
+          <span class="dash-card-title">Recent Activity</span>
+          <span class="dash-card-meta" id="activity-count">{{ activity|length }} events</span>
+        </div>
+        <div class="activity-feed" id="activity-feed">
+          {% for a in activity %}
+          <div class="activity-item">
+            <div class="activity-dot
+              {% if a.color == 'gold' %}dot-gold
+              {% elif a.color == 'teal' %}dot-teal
+              {% else %}dot-blue{% endif %}">
+            </div>
+            <div class="activity-text">{{ a.text }}</div>
+            <div class="activity-time">{{ a.time }}</div>
+          </div>
+          {% endfor %}
+          {% if not activity %}
+          <div class="empty-msg">No activity yet.</div>
+          {% endif %}
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ══ SECTION: COMPLAINTS ══ -->
+    <!-- FIX: Complaints now live in their own full-width section, not crammed into a grid -->
+    <div class="section-divider">
+      <div class="section-divider-line"></div>
+      <div class="section-divider-label">Complaint Intelligence</div>
+      <div class="section-divider-line"></div>
+    </div>
+
+    <div class="grid-2">
+
+      <!-- Complaint KPIs -->
+      <div class="dash-card">
+        <div class="dash-card-header">
+          <span class="dash-card-title">⚑ Complaint Overview</span>
+          <a href="/admin/complaints" class="manage-link">Manage →</a>
+        </div>
+        <div class="complaint-kpi-grid">
+          <div class="complaint-kpi" style="border-top: 2px solid var(--gold)">
+            <div class="complaint-kpi-label">Total Complaints</div>
+            <div class="complaint-kpi-value" style="color:var(--gold)">{{ total_complaints }}</div>
+          </div>
+          <div class="complaint-kpi" style="border-top: 2px solid #d97706">
+            <div class="complaint-kpi-label">Pending</div>
+            <div class="complaint-kpi-value" style="color:#d97706">{{ complaints_pending }}</div>
+          </div>
+          <div class="complaint-kpi" style="border-top: 2px solid var(--green)">
+            <div class="complaint-kpi-label">Resolved</div>
+            <div class="complaint-kpi-value" style="color:var(--green)">{{ complaints_resolved }}</div>
+          </div>
+          <div class="complaint-kpi" style="border-top: 2px solid var(--red)">
+            <div class="complaint-kpi-label">High Severity</div>
+            <div class="complaint-kpi-value" style="color:var(--red)">{{ complaints_high }}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Most complained contractors -->
+      <div class="dash-card">
+        <div class="dash-card-header">
+          <span class="dash-card-title">⚠ Most Complained Contractors</span>
+          <span class="dash-card-meta">Top 5</span>
+        </div>
+        {% if most_complained %}
+        <div class="complained-list">
+          {% set max_c = most_complained[0]['complaint_count'] if most_complained else 1 %}
+          {% for m in most_complained %}
+          <div class="complained-row">
+            <div class="complained-top">
+              <span class="complained-name">{{ m['business_name'] }}</span>
+              <span class="complained-count">
+                {{ m['complaint_count'] }} complaint{{ 's' if m['complaint_count'] != 1 else '' }}
+              </span>
+            </div>
+            <div class="complained-track">
+              <div class="complained-fill"
+                   style="width:{{ (m['complaint_count'] / max_c * 100)|int }}%">
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-msg">No complaints filed yet.</div>
+        {% endif %}
+      </div>
+
+    </div>
+
+    <!-- Monthly complaints trend — full width -->
+    <div class="dash-card">
+      <div class="dash-card-header">
+        <span class="dash-card-title">📈 Monthly Complaints Trend</span>
+        <span class="dash-card-meta">Last 8 months</span>
+      </div>
+      {% set max_comp = monthly_complaints_list|max if monthly_complaints_list|max > 0 else 1 %}
+      <div class="complaint-chart">
+        {% for i in range(8) %}
+        {% set pct = ((monthly_complaints_list[i] / max_comp) * 100)|int %}
+        <div class="complaint-col">
+          <div class="complaint-bar-wrap">
+            <div class="complaint-bar"
+                 style="height:{{ [pct,4]|max }}%;
+                        background:{% if monthly_complaints_list[i] > 0 %}rgba(217,85,85,0.5){% else %}rgba(255,255,255,0.04){% endif %};
+                        border-top: 2px solid {% if monthly_complaints_list[i] > 0 %}var(--red){% else %}transparent{% endif %};">
+            </div>
+          </div>
+          <div class="complaint-label">{{ monthly_labels_list[i] }}</div>
+          <div class="complaint-count-label">{{ monthly_complaints_list[i] }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- ══ SECTION: PLATFORM SUMMARY ══ -->
+    <div class="section-divider">
+      <div class="section-divider-line"></div>
+      <div class="section-divider-label">Platform Summary</div>
+      <div class="section-divider-line"></div>
+    </div>
+
+    <div class="dash-card">
+      <div class="dash-card-header">
+        <span class="dash-card-title">All-time Totals</span>
+        <span class="dash-card-meta">Snapshot</span>
+      </div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Metric</th>
+            <th>Value</th>
+            <th>Detail</th>
+            <th>Health</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Total Contractors</td>
+            <td class="text-gold" style="font-family:var(--mono)">{{ total_contractors }}</td>
+            <td style="color:var(--muted); font-size:12px">{{ total_verified }} verified · {{ total_pending }} pending</td>
+            <td>
+              <div style="display:flex; align-items:center; gap:6px">
+                <div style="flex:1; height:4px; background:rgba(255,255,255,0.06); border-radius:2px; overflow:hidden; max-width:80px">
+                  <div style="height:100%; background:var(--green); border-radius:2px; width:{{ verified_rate }}%"></div>
+                </div>
+                <span style="font-family:var(--mono); font-size:10px; color:var(--green)">{{ verified_rate }}%</span>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td>Total Reviews</td>
+            <td class="text-gold" style="font-family:var(--mono)">{{ total_reviews }}</td>
+            <td style="color:var(--muted); font-size:12px">
+              {% if avg_platform_rating %}
+                Avg {{ avg_platform_rating }}★ across all contractors
+              {% else %}
+                No reviews yet
+              {% endif %}
+            </td>
+            <td>
+              <span class="badge {% if avg_platform_rating >= 4.0 %}badge-verified{% else %}badge-pending{% endif %}">
+                {% if avg_platform_rating >= 4.0 %}Excellent{% elif avg_platform_rating >= 3.0 %}Good{% else %}Needs Work{% endif %}
+              </span>
+            </td>
+          </tr>
+          <tr>
+            <td>Registered Users</td>
+            <td class="text-gold" style="font-family:var(--mono)">{{ total_users }}</td>
+            <td style="color:var(--muted); font-size:12px">Clients and contractors combined</td>
+            <td><span class="badge badge-verified">Active</span></td>
+          </tr>
+          <tr>
+            <td>Messages Sent</td>
+            <td class="text-gold" style="font-family:var(--mono)">{{ total_messages }}</td>
+            <td style="color:var(--muted); font-size:12px">Client-to-contractor enquiries</td>
+            <td><span class="badge badge-gold">Engaged</span></td>
+          </tr>
+          <tr>
+            <td>Total Complaints</td>
+            <td style="color:var(--red); font-family:var(--mono)">{{ total_complaints }}</td>
+            <td style="color:var(--muted); font-size:12px">{{ complaints_pending }} pending · {{ complaints_resolved }} resolved</td>
+            <td>
+              <span class="badge {% if complaints_pending == 0 %}badge-verified{% else %}badge-pending{% endif %}">
+                {% if complaints_pending == 0 %}All Clear{% else %}{{ complaints_pending }} Open{% endif %}
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </main>
+</div>{# FIX: closing tag for dashboard-layout #}
+
+<script>
+  // ── Live clock — FIX: element now exists in HTML ────────
+  function updateClock() {
+    const el = document.getElementById('clock');
+    if (el) {
+      el.textContent = new Date().toLocaleTimeString('en-IN', {
+        hour12: false,
+        timeZone: 'Asia/Kolkata'
+      });
+    }
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  // ── Auto-refresh KPI stats every 30 seconds ─────────────
+  setInterval(async function() {
+    try {
+      const res  = await fetch('/api/analytics/stats');
+      const data = await res.json();
+      if (data.error) return;
+      document.getElementById('kpi-contractors').textContent = data.total_contractors;
+      document.getElementById('kpi-reviews').textContent     = data.total_reviews;
+      document.getElementById('kpi-users').textContent       = data.total_users;
+      document.getElementById('kpi-messages').textContent    = data.total_messages;
+      const rate = data.total_contractors > 0
+        ? Math.round((data.total_verified / data.total_contractors) * 100) : 0;
+      document.getElementById('kpi-rate').textContent = rate + '%';
+    } catch(e) {
+      console.log('Stats refresh error:', e);
+    }
+  }, 30000);
+
+  // ── Auto-reload page every 5 minutes ───────────────────
+  setTimeout(() => window.location.reload(), 300000);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ page_title }}</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+  <div class="auth-container">
+    <div class="auth-card">
+
+      <h1>Create Account</h1>
+      <p>Join BuildTrust today</p>
+
+      <!-- Show error if login failed -->
+      {% if error %}
+        <div class="error-msg">{{ error }}</div>
+      {% endif %}
+
+      <!-- IMPORTANT: action must be /api/signup -->
+      <form method="POST" action="/api/signup">
+
+        <div class="field-group">
+          <label for="full_name">FULL NAME</label>
+          <input
+            type="text"
+            id="full_name"
+            name="full_name"
+            placeholder="Your full name"
+            required
+          >
+        </div>
+        <div class="field-group">
+          <label for="username">USERNAME</label>
+          <input
+      type="text"
+      id="username"
+      name="username"
+      placeholder="Choose a username (e.g. apex_builds)"
+      required
+      autocomplete="username"
+      pattern="[a-zA-Z0-9_]+"
+      title="Letters, numbers and underscores only">
+        </div>
+
+        <div class="field-group">
+          <label for="email">EMAIL ADDRESS</label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            placeholder="you@company.com"
+            required
+          >
+        </div>
+
+        <div class="field-group">
+          <label for="password">PASSWORD</label>
+          <input
+            type="password"
+            id="password"
+            name="password"
+            placeholder="Min. 8 characters"
+            required minlength="8"
+          >
+        </div>
+
+        <div class="field-group">
+          <label for="role">I AM A</label>
+          <select id="role" name="role">
+            <option value="owner">Client</option>
+            <option value="contractor">Contractor</option>
+          </select>
+        </div>
+        {% if error %}
+    <div class="error-msg">{{ error }}</div>
+  {% endif %}
+
+
+        <button type="submit" class="btn-primary">
+          Create Account
+        </button>
+
+      </form>
+
+      <p class="switch-link">
+        Already have an account?
+        <a href="/login">Sign in →</a>
+      </p>
+
+    </div>
+  </div>
+<script src="/static/js/app.js"></script>
+</body>
+</html>
