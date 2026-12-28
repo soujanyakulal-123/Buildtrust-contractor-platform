@@ -35,3 +35,13 @@ Open http://127.0.0.1:8000
 ## Demo accounts
 
 Sample contractors are created on first run (for local testing only), for example `shree_builders` with password `contractor123`. Create a client account from the signup page.
+## Screenshots
+
+### Home
+![Home page](screenshot/home.png)
+
+### Contractors
+![Contractors page](screenshot/contractors.png)
+
+### Dashboard
+![Dashboard](screenshot/dashboard.png)
